@@ -10,7 +10,7 @@ A stylelint plugin (`@ivuorinen/stylelint-a11y`) that enforces CSS accessibility
 
 - `npm test` — run all tests (uses Jest with `--experimental-vm-modules`)
 - `npm test -- src/rules/no-outline-none/__tests__/index.js` — run a single rule's tests
-- `npm run build` — transpile src/ to dist/ via Babel (ESM preserved)
+- `npm run smoke` — pack the package and verify it from a consumer project (there is no build step: `src/` is published as-is)
 - `npm run lint` — ESLint with flat config (eslint.config.mjs)
 - `npm run prettify` — Prettier formatting
 - `npm run coverage` — Jest with coverage report (75% threshold)
@@ -32,13 +32,16 @@ A stylelint plugin (`@ivuorinen/stylelint-a11y`) that enforces CSS accessibility
 ## Code Conventions
 
 - Project is ESM (`"type": "module"` in package.json)
-- Stylelint 17 exports are on the default export: `import stylelint from 'stylelint'; const { utils, createPlugin } = stylelint;`
+- Stylelint 18 exports are on the default export: `import stylelint from 'stylelint'; const { utils, createPlugin } = stylelint;`
 - Rules validate options with `utils.validateOptions()` and report with `utils.report()` (do NOT pass `index` without `endIndex`)
 - Rules check `isStandardSyntaxRule(node)` to skip non-standard syntax (SCSS, Less)
-- Auto-fixable rules accept `context` as third param and check `context.fix`; tests use `fix: true` and `fixed:` fields
+- Auto-fixable rules pass a `fix` callback to `utils.report()` (stylelint 18 removed `context.fix`); tests use `fix: true` and `fixed:` fields
 - Tests use `testRule({ ruleName, config: [true], accept: [...], reject: [...] })` pattern
 - Prettier: single quotes, trailing commas (es5), 100 char width
-- Node >= 20.19.0 required (stylelint 17 requirement)
+- Node `^22.22.2 || ^24.15.0 || >=26.0.0` required (stylelint 18 requirement)
+- Plugin paths given to stylelint need the filename and extension (`./src/index.js`, not `./src`): stylelint 18 dropped extension-less locators
+- Never import `postcss`: read what a node already offers (`rule.selectors`) or use stylelint's instance, `result.stylelint.postcss`, to build nodes. PostCSS rebuilds nodes that cross versions, and the import would make `postcss` a dependency
+- `stylelint` is declared only in `peerDependencies`; npm installs root peers, so a matching `devDependencies` entry would only be a second range to keep in sync
 
 # context-mode — MANDATORY routing rules
 

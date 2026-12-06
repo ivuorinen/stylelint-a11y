@@ -1,4 +1,3 @@
-import { list } from 'postcss';
 import parser from 'postcss-selector-parser';
 
 /**
@@ -69,16 +68,13 @@ export const toFocusSelector = (selector) =>
   });
 
 /**
- * A selector list split into its parts.
+ * True if rule `candidate` targets at least everything rule `required` targets.
  *
- * `list.comma` from PostCSS, not `String.split(',')`: a comma inside a
- * functional pseudo-class is part of one selector, so splitting naively tore
- * `:is(.a, .b):hover` into `:is(.a` and `.b):hover`.
- */
-const parts = (selectorList) => list.comma(selectorList);
-
-/**
- * True if `candidate` targets at least everything `required` targets.
+ * Compares `Rule#selectors`, PostCSS's split of the selector list, not
+ * `String.split(',')`: a comma inside a functional pseudo-class is part of one
+ * selector, so splitting naively tore `:is(.a, .b):hover` into `:is(.a` and
+ * `.b):hover`. Reading it from the nodes also keeps `postcss` out of this
+ * plugin's imports, as stylelint asks of plugins.
  *
  * Coverage, not equality, is what makes an override a counterpart: a block
  * written for `.a:hover, .a:focus` applies to every element `.a:hover` applies
@@ -89,7 +85,7 @@ const parts = (selectorList) => list.comma(selectorList);
  * does not cover a rule that also styles `.b`.
  */
 export function coversSelectors(candidate, required) {
-  const have = new Set(parts(candidate));
+  const have = new Set(candidate.selectors);
 
-  return parts(required).every((part) => have.has(part));
+  return required.selectors.every((part) => have.has(part));
 }
