@@ -123,13 +123,20 @@ the rule it is in. It therefore also reports these patterns, which do not fail
 
 - `:focus:not(:focus-visible)`, which hides the ring only when the browser
   would not show it for keyboard focus
-- `:focus-within`, which styles an ancestor of the focused element, not the
-  element itself
-- an outline removed on `:focus` and set again on `:focus-visible` in another
-  rule
+- `:focus-within` on an element that cannot take focus itself, such as a
+  wrapper `div`, where it styles only an ancestor of the focused element. On a
+  focusable element, `button:focus-within` also matches the element's own
+  focus, and the report is a real failure.
+- an outline removed on `:focus` and set again in a `:focus-visible` rule that
+  wins the cascade: one that comes later with at least the same specificity, or
+  has higher specificity. If `a:focus { outline: none; }` comes after
+  `a:focus-visible { outline: 2px solid; }`, it overrides the indicator and the
+  report is a real failure.
 
 The WCAG configs report this rule as an error, and `--fix` rewrites these
-patterns too. Until the rule recognises them, disable it where they occur:
+patterns too. Until the rule recognises them, check in the browser that the
+focused element still shows a visible indicator, then disable the rule where
+the pattern occurs:
 
 ```css
 /* stylelint-disable-next-line a11y/no-outline-none */
