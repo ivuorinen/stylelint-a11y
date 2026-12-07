@@ -77,7 +77,7 @@ export default {
   'no-text-align-justify': {
     rule: noTextAlignJustify,
     criteria: ['1.4.8'],
-    check: 'certain',
+    check: 'heuristic',
     fixable: true,
   },
   'selector-pseudo-class-focus': {

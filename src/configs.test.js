@@ -30,11 +30,12 @@ describe('WCAG configs', () => {
   it('guesses are warnings without autofix', () => {
     expect(aa.rules['a11y/selector-pseudo-class-focus']).toEqual([true, GUESS]);
     expect(aaa.rules['a11y/no-spread-text']).toEqual([true, { minWidth: 1, ...GUESS }]);
+    expect(aaa.rules['a11y/no-text-align-justify']).toEqual([true, GUESS]);
   });
 
   it('certain rules stay errors', () => {
     expect(aa.rules['a11y/no-outline-none']).toBe(true);
-    expect(aaa.rules['a11y/no-text-align-justify']).toBe(true);
+    expect(aaa.rules['a11y/no-outline-none']).toBe(true);
   });
 
   it('certain rules pass their options', () => {

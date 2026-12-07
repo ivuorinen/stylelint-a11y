@@ -49,7 +49,7 @@ Each rule links to its documentation, with examples and options.
 | [no-obsolete-element](src/rules/no-obsolete-element/README.md) | — | best practice | — | no |
 | [no-outline-none](src/rules/no-outline-none/README.md) | 2.4.7 (AA) | AA, AAA | error | yes |
 | [no-spread-text](src/rules/no-spread-text/README.md) | 1.4.8 (AAA) | AAA | warning | yes |
-| [no-text-align-justify](src/rules/no-text-align-justify/README.md) | 1.4.8 (AAA) | AAA | error | yes |
+| [no-text-align-justify](src/rules/no-text-align-justify/README.md) | 1.4.8 (AAA) | AAA | warning | yes |
 | [selector-pseudo-class-focus](src/rules/selector-pseudo-class-focus/README.md) | 2.1.1 (A), 2.1.3 (AAA) | AA, AAA | warning | yes |
 | [text-spacing-is-readable](src/rules/text-spacing-is-readable/README.md) | — | best practice | — | yes |
 
@@ -198,7 +198,7 @@ the running page. A clean run is not a WCAG conformance claim.
 | 1.3.6 | Identify Purpose | Not checkable from CSS | Depends on HTML elements, attributes or text alternatives. |
 | 1.4.6 | Contrast (Enhanced) | Not yet checked | literal `color` and `background-color` pairs in one rule, at 7:1 |
 | 1.4.7 | Low or No Background Audio | Not checkable from CSS | Audio and video content is not expressed in CSS. |
-| 1.4.8 | Visual Presentation | Checked | `a11y/no-spread-text` (warning), `a11y/no-text-align-justify` (error): justified text and line length; line spacing not yet |
+| 1.4.8 | Visual Presentation | Checked | `a11y/no-spread-text` (warning), `a11y/no-text-align-justify` (warning): justified text and line length; line spacing not yet |
 | 1.4.9 | Images of Text (No Exception) | Not yet checked | CSS image replacement (off-screen text with a background image) |
 | 2.1.3 | Keyboard (No Exception) | Checked | `a11y/selector-pseudo-class-focus` (warning): hover styles without a focus counterpart |
 | 2.2.3 | No Timing | Not checkable from CSS | Depends on scripting, timing or interaction handling. |
