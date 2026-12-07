@@ -15,21 +15,76 @@ import noTextAlignJustify from './no-text-align-justify/index.js';
 import selectorPseudoClassFocus from './selector-pseudo-class-focus/index.js';
 import textSpacingIsReadable from './text-spacing-is-readable/index.js';
 
+/**
+ * Every rule, with what the WCAG configs and the README need to know about it.
+ *
+ * - `rule`: the rule function.
+ * - `criteria`: ids of the WCAG 2.2 success criteria the rule checks (see
+ *   `../wcag.js`). Empty for best-practice rules, which no WCAG config
+ *   enables.
+ * - `check`: for rules with criteria only. `'certain'` when every finding
+ *   fails the criterion; `'heuristic'` when a person has to confirm it. The
+ *   WCAG configs report heuristic rules as warnings and do not autofix them.
+ * - `fixable`: the rule passes a `fix` callback to `utils.report()`.
+ *   stylelint throws when a rule does that without `meta.fixable`, which
+ *   `../index.js` sets from this field.
+ * - `options`: secondary options the WCAG configs pass to the rule.
+ */
 export default {
-  'animation-duration-reasonable': animationDurationReasonable,
-  'content-property-no-static-value': contentPropertyNoStaticValue,
-  'font-size-is-readable': fontSizeIsReadable,
-  'line-height-is-vertical-rhythmed': lineHeightIsVerticalRhythmed,
-  'media-prefers-color-scheme': mediaPrefersColorScheme,
-  'media-prefers-contrast': mediaPrefersContrast,
-  'media-prefers-reduced-motion': mediaPrefersReducedMotion,
-  'no-display-none': noDisplayNone,
-  'no-important-on-focus': noImportantOnFocus,
-  'no-obsolete-attribute': noObsoleteAttribute,
-  'no-obsolete-element': noObsoleteElement,
-  'no-outline-none': noOutlineNone,
-  'no-spread-text': noSpreadText,
-  'no-text-align-justify': noTextAlignJustify,
-  'selector-pseudo-class-focus': selectorPseudoClassFocus,
-  'text-spacing-is-readable': textSpacingIsReadable,
+  'animation-duration-reasonable': {
+    rule: animationDurationReasonable,
+    criteria: ['2.2.2'],
+    check: 'heuristic',
+    fixable: true,
+  },
+  'content-property-no-static-value': {
+    rule: contentPropertyNoStaticValue,
+    criteria: ['1.1.1', '1.3.1'],
+    check: 'heuristic',
+    fixable: false,
+  },
+  'font-size-is-readable': { rule: fontSizeIsReadable, criteria: [], fixable: true },
+  'line-height-is-vertical-rhythmed': {
+    rule: lineHeightIsVerticalRhythmed,
+    criteria: [],
+    fixable: true,
+  },
+  'media-prefers-color-scheme': { rule: mediaPrefersColorScheme, criteria: [], fixable: false },
+  'media-prefers-contrast': { rule: mediaPrefersContrast, criteria: [], fixable: false },
+  'media-prefers-reduced-motion': {
+    rule: mediaPrefersReducedMotion,
+    criteria: ['2.3.3'],
+    check: 'heuristic',
+    fixable: true,
+  },
+  'no-display-none': { rule: noDisplayNone, criteria: [], fixable: false },
+  'no-important-on-focus': { rule: noImportantOnFocus, criteria: [], fixable: true },
+  'no-obsolete-attribute': { rule: noObsoleteAttribute, criteria: [], fixable: false },
+  'no-obsolete-element': { rule: noObsoleteElement, criteria: [], fixable: false },
+  'no-outline-none': {
+    rule: noOutlineNone,
+    criteria: ['2.4.7'],
+    check: 'certain',
+    fixable: true,
+  },
+  'no-spread-text': {
+    rule: noSpreadText,
+    criteria: ['1.4.8'],
+    check: 'heuristic',
+    fixable: true,
+    options: { minWidth: 1 },
+  },
+  'no-text-align-justify': {
+    rule: noTextAlignJustify,
+    criteria: ['1.4.8'],
+    check: 'certain',
+    fixable: true,
+  },
+  'selector-pseudo-class-focus': {
+    rule: selectorPseudoClassFocus,
+    criteria: ['2.1.1', '2.1.3'],
+    check: 'heuristic',
+    fixable: true,
+  },
+  'text-spacing-is-readable': { rule: textSpacingIsReadable, criteria: [], fixable: true },
 };
