@@ -13,15 +13,25 @@ A stylelint plugin (`@ivuorinen/stylelint-a11y`) that enforces CSS accessibility
 - `npm run smoke` — pack the package and verify it from a consumer project (there is no build step: `src/` is published as-is)
 - `npm run lint` — ESLint with flat config (eslint.config.mjs)
 - `npm run prettify` — Prettier formatting
-- `npm run coverage` — Jest with coverage report (75% threshold)
+- `npm run coverage` — Jest with coverage report (100% threshold on `src/**/*.js`)
+- `npm run docs` — regenerate the README's rule and coverage tables
 
 ## Architecture
 
 **Entry point:** `src/index.js` — wraps each rule with `stylelint.createPlugin('a11y/<name>', rule)` and exports the array.
 
-**Rule registry:** `src/rules/index.js` — imports all rules and exports them as a keyed object.
+**Rule registry:** `src/rules/index.js` — maps each rule name to `{ rule, criteria, check, fixable, options? }`. `criteria` lists the WCAG 2.2 success criteria the rule checks (empty for best-practice rules); `check` is `'certain'` or `'heuristic'` for rules with criteria; `fixable` must be `true` exactly when the rule passes a `fix` callback (it becomes `meta.fixable`); `options` are what the WCAG configs pass.
+
+**WCAG catalogue:** `src/wcag.js` — every WCAG 2.2 success criterion with its level and either `css` (what a stylesheet can show) or `notCheckable` (a `REASONS` key).
+
+**Configs:** `src/configs.js` builds the root `wcag-aa.js` and `wcag-aaa.js` from the registry (`recommended.js` re-exports `wcag-aa`). Heuristic rules get `severity: 'warning'` and `disableFix: true`.
+
+**Generated docs:** `scripts/readme.mjs` (`npm run docs`) writes the README's rule table and coverage table between `<!-- rules:* -->` and `<!-- coverage:* -->` markers; `src/readme.test.js` fails when they are stale.
+
+**Adding a rule:** add its registry entry (with `criteria`, `check`, `fixable`), its README, then run `npm run docs`.
 
 **Rule structure:** Each rule lives in `src/rules/<rule-name>/` with:
+
 - `index.js` — exports `ruleName`, `messages`, and a default function `(actual, _, context) => (root, result) => { ... }`
 - `__tests__/index.js` — uses the global `testRule` helper from `jest-preset-stylelint`
 - `README.md` — docs with examples and WCAG references
@@ -43,44 +53,54 @@ A stylelint plugin (`@ivuorinen/stylelint-a11y`) that enforces CSS accessibility
 - Never import `postcss`: read what a node already offers (`rule.selectors`) or use stylelint's instance, `result.stylelint.postcss`, to build nodes. PostCSS rebuilds nodes that cross versions, and the import would make `postcss` a dependency
 - `stylelint` is declared only in `peerDependencies`; npm installs root peers, so a matching `devDependencies` entry would only be a second range to keep in sync
 
-# context-mode — MANDATORY routing rules
+## context-mode — MANDATORY routing rules
 
 You have context-mode MCP tools available. These rules are NOT optional — they protect your context window from flooding. A single unrouted command can dump 56 KB into context and waste the entire session.
 
-## BLOCKED commands — do NOT attempt these
+### BLOCKED commands — do NOT attempt these
 
-### curl / wget — BLOCKED
+#### curl / wget — BLOCKED
+
 Any Bash command containing `curl` or `wget` is intercepted and replaced with an error message. Do NOT retry.
 Instead use:
+
 - `ctx_fetch_and_index(url, source)` to fetch and index web pages
 - `ctx_execute(language: "javascript", code: "const r = await fetch(...)")` to run HTTP calls in sandbox
 
-### Inline HTTP — BLOCKED
+#### Inline HTTP — BLOCKED
+
 Any Bash command containing `fetch('http`, `requests.get(`, `requests.post(`, `http.get(`, or `http.request(` is intercepted and replaced with an error message. Do NOT retry with Bash.
 Instead use:
+
 - `ctx_execute(language, code)` to run HTTP calls in sandbox — only stdout enters context
 
-### WebFetch — BLOCKED
+#### WebFetch — BLOCKED
+
 WebFetch calls are denied entirely. The URL is extracted and you are told to use `ctx_fetch_and_index` instead.
 Instead use:
+
 - `ctx_fetch_and_index(url, source)` then `ctx_search(queries)` to query the indexed content
 
-## REDIRECTED tools — use sandbox equivalents
+### REDIRECTED tools — use sandbox equivalents
 
-### Bash (>20 lines output)
+#### Bash (>20 lines output)
+
 Bash is ONLY for: `git`, `mkdir`, `rm`, `mv`, `cd`, `ls`, `npm install`, `pip install`, and other short-output commands.
 For everything else, use:
+
 - `ctx_batch_execute(commands, queries)` — run multiple commands + search in ONE call
 - `ctx_execute(language: "shell", code: "...")` — run in sandbox, only stdout enters context
 
-### Read (for analysis)
+#### Read (for analysis)
+
 If you are reading a file to **Edit** it → Read is correct (Edit needs content in context).
 If you are reading to **analyze, explore, or summarize** → use `ctx_execute_file(path, language, code)` instead. Only your printed summary enters context. The raw file content stays in the sandbox.
 
-### Grep (large results)
+#### Grep (large results)
+
 Grep results can flood context. Use `ctx_execute(language: "shell", code: "grep ...")` to run searches in sandbox. Only your printed summary enters context.
 
-## Tool selection hierarchy
+### Tool selection hierarchy
 
 1. **GATHER**: `ctx_batch_execute(commands, queries)` — Primary tool. Runs all commands, auto-indexes output, returns search results. ONE call replaces 30+ individual calls.
 2. **FOLLOW-UP**: `ctx_search(queries: ["q1", "q2", ...])` — Query indexed content. Pass ALL questions as array in ONE call.
@@ -88,17 +108,17 @@ Grep results can flood context. Use `ctx_execute(language: "shell", code: "grep 
 4. **WEB**: `ctx_fetch_and_index(url, source)` then `ctx_search(queries)` — Fetch, chunk, index, query. Raw HTML never enters context.
 5. **INDEX**: `ctx_index(content, source)` — Store content in FTS5 knowledge base for later search.
 
-## Subagent routing
+### Subagent routing
 
 When spawning subagents (Agent/Task tool), the routing block is automatically injected into their prompt. Bash-type subagents are upgraded to general-purpose so they have access to MCP tools. You do NOT need to manually instruct subagents about context-mode.
 
-## Output constraints
+### Output constraints
 
 - Keep responses under 500 words.
 - Write artifacts (code, configs, PRDs) to FILES — never return them as inline text. Return only: file path + 1-line description.
 - When indexing content, use descriptive source labels so others can `ctx_search(source: "label")` later.
 
-## ctx commands
+### ctx commands
 
 | Command | Action |
 |---------|--------|

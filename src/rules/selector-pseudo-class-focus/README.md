@@ -61,11 +61,16 @@ ancestor, so neither has a `:focus` counterpart to require.
 
 ## WCAG Reference
 
-[2.4.7 Focus Visible (Level AA)][focus-visible] and
-[2.1.1 Keyboard (Level A)][keyboard]
+[2.1.1 Keyboard (Level A)][keyboard] and
+[2.1.3 Keyboard (No Exception) (Level AAA)][keyboard-no-exception]
 
-[focus-visible]: https://www.w3.org/WAI/WCAG21/Understanding/focus-visible.html
-[keyboard]: https://www.w3.org/WAI/WCAG21/Understanding/keyboard.html
+A `:hover` style without a `:focus` counterpart fails these criteria when
+hovering reveals content or a function that keyboard users cannot reach. A
+hover style that only decorates does not fail them, so the WCAG configs report
+this rule as a warning and do not autofix it.
+
+[keyboard]: https://www.w3.org/WAI/WCAG22/Understanding/keyboard
+[keyboard-no-exception]: https://www.w3.org/WAI/WCAG22/Understanding/keyboard-no-exception
 
 ---
 

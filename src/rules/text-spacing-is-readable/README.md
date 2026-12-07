@@ -1,5 +1,7 @@
 # text-spacing-is-readable
 
+**Best practice.** Not a WCAG 2.2 requirement, so this rule is not part of the `wcag-aa` or `wcag-aaa` configs: 1.4.12 Text Spacing requires content to survive the spacing a _user_ sets, while this rule checks the spacing the author sets.
+
 Require readable text spacing
 (letter-spacing >= 0.12em, word-spacing >= 0.16em).
 
@@ -85,12 +87,11 @@ The `--fix` option writes the threshold in `em` whatever unit the declaration
 used, because `0.12em` has no fixed `px` equivalent — it depends on the element's
 font size, which the rule cannot know.
 
-## WCAG Reference
+## Related WCAG criteria
 
-Best practice inspired by
-[1.4.12 Text Spacing (Level AA)][text-spacing].
+Inspired by [1.4.12 Text Spacing (Level AA)][text-spacing].
 
-[text-spacing]: https://www.w3.org/WAI/WCAG21/Understanding/text-spacing.html
+[text-spacing]: https://www.w3.org/WAI/WCAG22/Understanding/text-spacing
 
 > **Note:** WCAG 1.4.12 requires that content not
 > break when users override spacing to at least

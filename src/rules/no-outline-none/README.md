@@ -2,7 +2,7 @@
 
 Disallow outline clearing.
 
-Why? [Because](https://www.w3.org/TR/2008/REC-WCAG20-20081211/#navigation-mechanisms-focus-visible)
+Why? [Because](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible)
 
 **Sources:**
 
@@ -115,6 +115,29 @@ numbers in modern colour syntax are not mistaken for a zero outline width:
 `outline: 2px solid rgb(0 0 0)` and `outline: 2px solid hsl(0 0% 0%)` are
 visible focus rings and are accepted.
 
+## Known false positives
+
+The rule treats every selector that contains `:focus` alike and looks only at
+the rule it is in. It therefore also reports these patterns, which do not fail
+2.4.7:
+
+- `:focus:not(:focus-visible)`, which hides the ring only when the browser
+  would not show it for keyboard focus
+- `:focus-within`, which styles an ancestor of the focused element, not the
+  element itself
+- an outline removed on `:focus` and set again on `:focus-visible` in another
+  rule
+
+The WCAG configs report this rule as an error, and `--fix` rewrites these
+patterns too. Until the rule recognises them, disable it where they occur:
+
+```css
+/* stylelint-disable-next-line a11y/no-outline-none */
+a:focus:not(:focus-visible) {
+  outline: none;
+}
+```
+
 ## Note
 
 [Similar rule](https://github.com/stylelint/stylelint/blob/master/lib/rules/declaration-property-value-blacklist/README.md) is in [Stylelint](https://github.com/stylelint/stylelint), but it triggers another error message and does not check for `:focus` selector and `border` property.
@@ -145,7 +168,7 @@ rule has no basis to invent a replacement ring of its own design.
 
 ## WCAG Reference
 
-[2.4.7 Focus Visible (Level AA)](https://www.w3.org/WAI/WCAG21/Understanding/focus-visible.html)
+[2.4.7 Focus Visible (Level AA)](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible)
 
 ---
 
