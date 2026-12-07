@@ -13,6 +13,14 @@
       "types": "./types/recommended.d.ts",
       "default": "./recommended.js"
     },
+    "./wcag-aa": {
+      "types": "./types/wcag-aa.d.ts",
+      "default": "./wcag-aa.js"
+    },
+    "./wcag-aaa": {
+      "types": "./types/wcag-aaa.d.ts",
+      "default": "./wcag-aaa.js"
+    },
     "./package.json": "./package.json"
   },
   "repository": "https://github.com/ivuorinen/stylelint-a11y.git",
@@ -39,7 +47,8 @@
     "pretest": "npm run lint",
     "test": "node --experimental-vm-modules --no-warnings node_modules/jest/bin/jest.js --runInBand",
     "coverage": "node --experimental-vm-modules --no-warnings node_modules/jest/bin/jest.js --coverage",
-    "smoke": "node scripts/smoke-package.mjs"
+    "smoke": "node scripts/smoke-package.mjs",
+    "docs": "node scripts/readme.mjs"
   },
   "prettier": {
     "printWidth": 100,
@@ -71,6 +80,8 @@
   "files": [
     "README.md",
     "recommended.js",
+    "wcag-aa.js",
+    "wcag-aaa.js",
     "src/**/*.js",
     "!src/**/__tests__/**",
     "!src/**/*.test.js",
