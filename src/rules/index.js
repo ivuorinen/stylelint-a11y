@@ -39,8 +39,7 @@ export default {
   },
   'content-property-no-static-value': {
     rule: contentPropertyNoStaticValue,
-    criteria: ['1.1.1', '1.3.1'],
-    check: 'heuristic',
+    criteria: [],
     fixable: false,
   },
   'font-size-is-readable': { rule: fontSizeIsReadable, criteria: [], fixable: true },

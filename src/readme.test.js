@@ -42,7 +42,7 @@ describe('generated README sections', () => {
   it('coverage summary counts', () => {
     const coverage = renderCoverage();
     expect(coverage).toContain(
-      '- Level A: 4 checked, 4 not yet checked, 23 not checkable from CSS'
+      '- Level A: 2 checked, 5 not yet checked, 24 not checkable from CSS'
     );
     expect(coverage).toContain(
       '- Level AA: 1 checked, 9 not yet checked, 14 not checkable from CSS'

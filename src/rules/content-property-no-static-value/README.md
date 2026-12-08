@@ -1,5 +1,7 @@
 # content-property-no-static-value
 
+**Best practice.** Not a WCAG 2.2 requirement, so this rule is not part of the `wcag-aa` or `wcag-aaa` configs: screen readers announce generated text, and W3C has marked the failure that treated it as one (F87) obsolete.
+
 Disallow CSS generated content except aria-label attribute content and empty strings.
 
 **Sources:**
@@ -63,7 +65,7 @@ would silently drop it from the rendered page. Moving the text into the
 document, or into an `aria-label` the rule can then accept, is an authoring
 decision.
 
-## WCAG Reference
+## Related WCAG criteria
 
 - [1.1.1 Non-text Content (Level A)](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content)
 - [1.3.1 Info and Relationships (Level A)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships)
@@ -72,8 +74,7 @@ W3C used to list this pattern as failure
 [F87](https://www.w3.org/WAI/WCAG22/Techniques/failures/F87) of 1.3.1:
 inserting non-decorative content with `::before`, `::after` and `content`. F87
 is now marked obsolete, because user agents and screen readers support
-generated content better, so generated content does not always fail. The WCAG
-configs therefore report this rule as a warning for a person to review.
+generated content better, so generated content does not always fail.
 
 ---
 

@@ -26,7 +26,7 @@ export const CRITERIA = [
     id: '1.1.1',
     title: 'Non-text Content',
     level: 'A',
-    css: 'generated `content` that carries information',
+    css: 'generated `content` that is an icon glyph or image without alternative text',
   },
   {
     id: '1.2.1',
@@ -56,7 +56,7 @@ export const CRITERIA = [
     id: '1.3.1',
     title: 'Info and Relationships',
     level: 'A',
-    css: 'generated `content` that carries information',
+    notCheckable: 'markup',
   },
   {
     id: '1.3.2',

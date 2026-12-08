@@ -37,7 +37,7 @@ Each rule links to its documentation, with examples and options.
 | Rule | WCAG 2.2 | Configs | Severity in configs | Fixable |
 | --- | --- | --- | --- | --- |
 | [animation-duration-reasonable](src/rules/animation-duration-reasonable/README.md) | 2.2.2 (A) | AA, AAA | warning | yes |
-| [content-property-no-static-value](src/rules/content-property-no-static-value/README.md) | 1.1.1 (A), 1.3.1 (A) | AA, AAA | warning | no |
+| [content-property-no-static-value](src/rules/content-property-no-static-value/README.md) | — | best practice | — | no |
 | [font-size-is-readable](src/rules/font-size-is-readable/README.md) | — | best practice | — | yes |
 | [line-height-is-vertical-rhythmed](src/rules/line-height-is-vertical-rhythmed/README.md) | — | best practice | — | yes |
 | [media-prefers-color-scheme](src/rules/media-prefers-color-scheme/README.md) | — | best practice | — | no |
@@ -118,7 +118,7 @@ the running page. A clean run is not a WCAG conformance claim.
 
 <!-- coverage:start -->
 
-- Level A: 4 checked, 4 not yet checked, 23 not checkable from CSS
+- Level A: 2 checked, 5 not yet checked, 24 not checkable from CSS
 - Level AA: 1 checked, 9 not yet checked, 14 not checkable from CSS
 - Level AAA: 3 checked, 6 not yet checked, 22 not checkable from CSS
 
@@ -126,11 +126,11 @@ the running page. A clean run is not a WCAG conformance claim.
 
 | SC | Title | Status | Details |
 | --- | --- | --- | --- |
-| 1.1.1 | Non-text Content | Checked | `a11y/content-property-no-static-value` (warning): generated `content` that carries information |
+| 1.1.1 | Non-text Content | Not yet checked | generated `content` that is an icon glyph or image without alternative text |
 | 1.2.1 | Audio-only and Video-only (Prerecorded) | Not checkable from CSS | Audio and video content is not expressed in CSS. |
 | 1.2.2 | Captions (Prerecorded) | Not checkable from CSS | Audio and video content is not expressed in CSS. |
 | 1.2.3 | Audio Description or Media Alternative (Prerecorded) | Not checkable from CSS | Audio and video content is not expressed in CSS. |
-| 1.3.1 | Info and Relationships | Checked | `a11y/content-property-no-static-value` (warning): generated `content` that carries information |
+| 1.3.1 | Info and Relationships | Not checkable from CSS | Depends on HTML elements, attributes or text alternatives. |
 | 1.3.2 | Meaningful Sequence | Not yet checked | `order`, `*-reverse` directions and grid placement that reorder content |
 | 1.3.3 | Sensory Characteristics | Not checkable from CSS | Depends on wording, language or how pages are organised. |
 | 1.4.1 | Use of Color | Not yet checked | links whose underline is removed with no cue other than colour |
