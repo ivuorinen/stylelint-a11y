@@ -29,9 +29,9 @@ The following pattern are considered violations:
 ```
 
 ```css
-.baz:focus {
+.baz:focus-visible {
   outline: none;
-  border: transparent;
+  cursor: pointer;
 }
 ```
 
@@ -58,6 +58,15 @@ The following pattern are considered violations:
 ```css
 .grault:focus {
   outline-width: 0;
+}
+```
+
+```css
+.garply:focus-visible {
+  outline: 2px solid;
+}
+.garply:focus {
+  outline: none;
 }
 ```
 
@@ -96,54 +105,79 @@ $primary-color: #333;
 }
 ```
 
-## Properties checked
+```css
+.quuz:focus {
+  outline: none;
+  background: yellow;
+}
+```
 
-The rule fires when a `:focus` selector removes the focus ring through any of:
+```css
+.corge:focus {
+  outline: none;
+}
+.corge:focus-visible {
+  outline: 2px solid;
+}
+```
+
+```css
+.grault:focus:not(:focus-visible) {
+  outline: none;
+}
+```
+
+## What the rule reports
+
+The WCAG configs report this rule as an error, so it reports a rule only when
+the stylesheet shows that keyboard focus is left with no visible indicator. All
+three of these must hold:
+
+1. **Focus is on the styled element.** A selector in the rule has `:focus` or
+   `:focus-visible` in its last compound (`a:focus`, `.nav a:focus-visible`,
+   `&:focus`), and that compound has no `:not()` that excludes focus again.
+2. **The outline is removed and nothing else changes.** The rule removes the
+   outline through one of the properties below, and declares nothing else
+   except properties that draw nothing: `cursor`, `transition` and its
+   longhands, `will-change`, `pointer-events`, `user-select` and
+   `outline-offset`, prefixed or not. Any other declaration counts as the focus
+   indicator, whatever its value, because 2.4.7 asks only that focus be visible
+   and the rule cannot see how the element looks unfocused. Custom properties
+   count too, since a `var()` elsewhere can draw with them. A declaration under
+   a nested `@media` covers only that condition, so it does not count for a
+   removal outside it.
+3. **Nothing in the same file brings an indicator back.** No later rule at the
+   same level, or at the root, whose selectors cover the focus selectors with
+   `:focus` read as `:focus-visible`, sets a visible outline or anything else
+   that draws. A rule nested directly inside the removing rule as
+   `&:focus-visible` counts too. When the removal is `!important`, a restored
+   outline must be `!important` as well.
 
 | Property        | Removing values                                 |
 | --------------- | ----------------------------------------------- |
 | `outline`       | `none`, or any zero-length part (`0`, `0px`, …) |
 | `outline-style` | `none`                                          |
 | `outline-width` | any zero length                                 |
-
-A removed outline is accepted only when the same rule provides a visible
-replacement via `border`, `border-color` or `box-shadow` — a `transparent`
-replacement does not count.
+| `outline-color` | `transparent`                                   |
 
 Function notation is stripped before the value is inspected, so the bare
 numbers in modern colour syntax are not mistaken for a zero outline width:
 `outline: 2px solid rgb(0 0 0)` and `outline: 2px solid hsl(0 0% 0%)` are
 visible focus rings and are accepted.
 
-## Known false positives
+## What it does not judge
 
-The rule treats every selector that contains `:focus` alike and looks only at
-the rule it is in. It therefore also reports these patterns, which do not fail
-2.4.7:
+These can fail 2.4.7, but the stylesheet alone cannot prove it, so the rule
+leaves them alone:
 
-- `:focus:not(:focus-visible)`, which hides the ring only when the browser
-  would not show it for keyboard focus
-- `:focus-within` on an element that cannot take focus itself, such as a
-  wrapper `div`, where it styles only an ancestor of the focused element. On a
-  focusable element, `button:focus-within` also matches the element's own
-  focus, and the report is a real failure.
-- an outline removed on `:focus` and set again in a `:focus-visible` rule that
-  wins the cascade: one that comes later with at least the same specificity, or
-  has higher specificity. If `a:focus { outline: none; }` comes after
-  `a:focus-visible { outline: 2px solid; }`, it overrides the indicator and the
-  report is a real failure.
+- `:focus-within` and `:has(:focus)`, which style a container. On a focusable
+  element, `button:focus-within { outline: none }` also hides the element's own
+  ring, but a class name cannot tell a button from a wrapper.
+- `:focus` inside `:is()`, `:where()` or other functional pseudo-classes.
+- Focus on an ancestor, as in `.menu:focus .icon`.
+- A restore in another stylesheet. stylelint checks one file at a time.
 
-The WCAG configs report this rule as an error, and `--fix` rewrites these
-patterns too. Until the rule recognises them, check in the browser that the
-focused element still shows a visible indicator, then disable the rule where
-the pattern occurs:
-
-```css
-/* stylelint-disable-next-line a11y/no-outline-none */
-a:focus:not(:focus-visible) {
-  outline: none;
-}
-```
+Check these in the browser with the keyboard.
 
 ## Note
 
@@ -161,7 +195,9 @@ a:focus:not(:focus-visible) {
 
 An at-rule nested inside a rule is its own declaration context and is checked
 separately, so `.a:focus { @media screen { outline: none } }` is reported just
-like the flat spelling.
+like the flat spelling. A nested `&:focus` rule is focus on the styled element;
+a nested child rule such as `.btn:focus { .icon { outline: none } }` styles a
+descendant and is not judged.
 
 ## Fixing
 

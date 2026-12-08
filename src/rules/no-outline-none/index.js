@@ -1,7 +1,8 @@
 import stylelint from 'stylelint';
 const { utils } = stylelint;
 import isStandardSyntaxRule from 'stylelint/lib/utils/isStandardSyntaxRule.mjs';
-import { declarationContexts, effectiveDeclaration } from '../../utils/declarations.js';
+import { declarationContexts, effectiveDeclaration, unprefixed } from '../../utils/declarations.js';
+import { hasSubjectFocus, toFocusVisibleSelector } from '../../utils/selectors.js';
 
 export const ruleName = 'a11y/no-outline-none';
 
@@ -12,8 +13,35 @@ export const messages = utils.ruleMessages(ruleName, {
 /** Properties that can remove the focus ring. */
 const outlineProperties = new Set(['outline', 'outline-style', 'outline-width', 'outline-color']);
 
-/** Properties that can stand in for the removed outline. */
-const replacementProperties = ['border', 'border-color', 'box-shadow'];
+/** Properties that change nothing on screen, so cannot show focus. */
+const nonDrawingProperties = new Set([
+  'cursor',
+  'will-change',
+  'pointer-events',
+  'user-select',
+  'outline-offset',
+]);
+
+/**
+ * True for a declaration that can show focus in place of the outline. 2.4.7
+ * asks only that focus be visible, and the rule cannot see the unfocused
+ * state, so any declaration that draws counts, whatever its value: even
+ * `border: transparent` may differ from the unfocused border. Custom
+ * properties count because a `var()` elsewhere on the element can draw with
+ * them.
+ */
+function drawsIndicator(node) {
+  if (node.type !== 'decl') return false;
+
+  const prop = unprefixed(node.prop.toLowerCase());
+
+  return (
+    !outlineProperties.has(prop) &&
+    !nonDrawingProperties.has(prop) &&
+    prop !== 'transition' &&
+    !prop.startsWith('transition-')
+  );
+}
 
 /**
  * Returns true if the declaration removes the focus outline. Covers the
@@ -46,11 +74,10 @@ function removesOutline(prop, value) {
 }
 
 /**
- * Every declaration that removes the focus ring in this context. Empty when
- * the ring survives — either because nothing removes it, or because the same
- * context supplies a visible replacement.
+ * The effective declaration of each outline property in `node` that removes
+ * the focus ring.
  */
-function ringRemovedBy(context) {
+function suppressingDeclarations(node) {
   // Per property, not per family: `outline-style` and `outline-width` are
   // distinct longhands that do not override one another, so both can suppress
   // the ring at once. Taking only the last declaration across the family let
@@ -60,25 +87,84 @@ function ringRemovedBy(context) {
   //
   // Within one property the last declaration still wins, so an earlier
   // `outline: 0` fallback followed by a real ring is not a removed outline.
-  const suppressing = [...outlineProperties]
-    .map((prop) => effectiveDeclaration(context, (name) => name === prop))
-    .filter(
-      (declaration) =>
-        declaration && removesOutline(declaration.prop.toLowerCase(), declaration.value)
-    );
+  return effectiveOutline(node).filter((declaration) =>
+    removesOutline(declaration.prop.toLowerCase(), declaration.value)
+  );
+}
 
-  if (suppressing.length === 0) {
-    return [];
+/** The effective declaration of each outline property `node` declares. */
+const effectiveOutline = (node) =>
+  [...outlineProperties]
+    .map((prop) => effectiveDeclaration(node, (name) => name === prop))
+    .filter(Boolean);
+
+/**
+ * Every declaration that removes the focus ring in `context`, one of the
+ * declaration contexts of `rule`. Empty when the ring survives: nothing
+ * removes it, or `context` or a context enclosing it within `rule` draws
+ * something else. A nested context applies only where its enclosing ones do,
+ * so their indicators cover it; the reverse is not true.
+ */
+function ringRemovedBy(context, rule) {
+  const suppressing = suppressingDeclarations(context);
+
+  for (let node = context; suppressing.length > 0; node = node.parent) {
+    if (node.nodes.some(drawsIndicator)) return [];
+    if (node === rule) break;
   }
 
-  const hasReplacement = context.nodes.some(
-    (o) =>
-      o.type === 'decl' &&
-      replacementProperties.indexOf(o.prop.toLowerCase()) >= 0 &&
-      !o.value.toLowerCase().match(/transparent/gi)
-  );
+  return suppressing;
+}
 
-  return hasReplacement ? [] : suppressing;
+/**
+ * True if a rule after `rule` in the same file brings a focus indicator back
+ * for every focus selector `rule` styles.
+ *
+ * It must sit where `rule` sits or at the root, so it applies at least
+ * wherever `rule` does; one inside a narrower `@media` does not. Its
+ * selectors, read with `:focus` as `:focus-visible`, must cover `rule`'s
+ * focus selectors, and it must declare an indicator directly: something that
+ * draws, or a visible outline, `!important` when the removal is.
+ *
+ * A rule nested directly in `rule` as `&:focus-visible` (or `&:focus`) also
+ * restores: it styles every element `rule` does, in the focus state keyboard
+ * users see, and its higher specificity wins wherever it is written.
+ */
+function restoredLater(rule, removed) {
+  const root = rule.root();
+  const wanted = rule.selectors.filter(hasSubjectFocus).map(toFocusVisibleSelector);
+  const important = removed.some((declaration) => declaration.important);
+  let after = false;
+  let restored = false;
+
+  root.walkRules((candidate) => {
+    if (candidate === rule) {
+      after = true;
+
+      return;
+    }
+
+    if (!after || restored) return;
+
+    const have = new Set(candidate.selectors.map(toFocusVisibleSelector));
+    const covers =
+      candidate.parent === rule
+        ? have.has('&:focus-visible')
+        : (candidate.parent === rule.parent || candidate.parent === root) &&
+          wanted.every((selector) => have.has(selector));
+
+    if (!covers) return;
+
+    const outline = effectiveOutline(candidate);
+    const visibleOutline =
+      outline.length > 0 &&
+      suppressingDeclarations(candidate).length === 0 &&
+      outline.some((declaration) => !important || declaration.important);
+
+    restored = visibleOutline || candidate.nodes.some(drawsIndicator);
+  });
+
+  return restored;
 }
 
 export default function (actual) {
@@ -90,13 +176,15 @@ export default function (actual) {
     }
 
     root.walkRules((rule) => {
-      if (!isStandardSyntaxRule(rule) || !rule.selector || !rule.selector.match(/:focus/gi)) {
+      if (!isStandardSyntaxRule(rule) || !rule.selectors.some(hasSubjectFocus)) {
         return;
       }
 
-      const removed = [...declarationContexts(rule)].flatMap(ringRemovedBy);
+      const removed = [...declarationContexts(rule)].flatMap((context) =>
+        ringRemovedBy(context, rule)
+      );
 
-      if (removed.length > 0) {
+      if (removed.length > 0 && !restoredLater(rule, removed)) {
         utils.report({
           message: messages.expected(rule.selector),
           node: rule,

@@ -67,6 +67,64 @@ export const toFocusSelector = (selector) =>
     node.value = ':focus';
   });
 
+const FOCUS = new Set([':focus', ':focus-visible']);
+
+const isFocus = (node) => node.type === 'pseudo' && FOCUS.has(node.value.toLowerCase());
+
+/**
+ * True when `node` sits in the rightmost compound of a top-level selector: the
+ * element the rule styles. `.menu:focus .icon` styles `.icon`, so its `:focus`
+ * is an ancestor's, and pseudos inside `:is()`, `:has()` or `:not()` belong to
+ * a nested selector, not this compound.
+ */
+function inSubjectCompound(node) {
+  const compound = node.parent;
+
+  if (compound.type !== 'selector' || compound.parent.type !== 'root') return false;
+
+  return compound.nodes.slice(compound.index(node) + 1).every((n) => n.type !== 'combinator');
+}
+
+/**
+ * True if any selector in `selector` puts `:focus` or `:focus-visible` on the
+ * element it styles, without a `:not()` in the same compound that excludes
+ * focus again (`a:focus:not(:focus-visible)` styles mouse focus only).
+ * `:focus-within` and `:has(:focus)` style a container whose own focus state
+ * is unknown, so they are not focus on the element.
+ */
+export function hasSubjectFocus(selector) {
+  const compounds = new Map();
+
+  withParsedSelector(selector, (node) => {
+    if (node.type !== 'pseudo' || !inSubjectCompound(node)) return;
+
+    const seen = compounds.get(node.parent) ?? { focus: false, excluded: false };
+
+    if (isFocus(node)) seen.focus = true;
+
+    if (node.value.toLowerCase() === ':not') {
+      node.walkPseudos((inner) => {
+        if (isFocus(inner)) seen.excluded = true;
+      });
+    }
+
+    compounds.set(node.parent, seen);
+  });
+
+  return [...compounds.values()].some(({ focus, excluded }) => focus && !excluded);
+}
+
+/**
+ * `selector` with subject-compound `:focus` and `:focus-visible` both written
+ * as lower-case `:focus-visible`, or `null` when it cannot be parsed. Mapping
+ * two selectors through it tells whether a `:focus-visible` rule covers what a
+ * `:focus` rule styles, whatever the case each was written in.
+ */
+export const toFocusVisibleSelector = (selector) =>
+  withParsedSelector(selector, (node) => {
+    if (isFocus(node) && inSubjectCompound(node)) node.value = ':focus-visible';
+  });
+
 /**
  * True if rule `candidate` targets at least everything rule `required` targets.
  *
