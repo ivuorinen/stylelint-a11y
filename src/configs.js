@@ -35,7 +35,9 @@ export function buildConfig(level) {
   if (!CONFIG_LEVELS.includes(level)) {
     throw new RangeError(`No WCAG config for level "${level}": use one of ${CONFIG_LEVELS}`);
   }
-  return {
+  // Named, not returned directly: Codacy's PMD reads a returned object literal
+  // in an exported function as a block and reports UnnecessaryBlock.
+  const config = {
     plugins: [plugins],
     rules: Object.fromEntries(
       Object.entries(rules)
@@ -43,4 +45,5 @@ export function buildConfig(level) {
         .map(([name, entry]) => [`a11y/${name}`, ruleSetting(entry)])
     ),
   };
+  return config;
 }
