@@ -56,18 +56,8 @@ testRule({
 
   reject: [
     {
-      code: '.foo1:focus { outline: none; } .foo2:focus { outline: 1px solid red; }',
-      message: messages.expected('.foo1:focus'),
-      line: 1,
-    },
-    {
       code: '.bar:focus { outline: none; }',
       message: messages.expected('.bar:focus'),
-      line: 1,
-    },
-    {
-      code: '.quux { .quuux:focus { outline: 0; } }',
-      message: messages.expected('.quuux:focus'),
       line: 1,
     },
     {
@@ -228,9 +218,9 @@ testRule({
   ],
 });
 
-// Only a removal that certainly leaves focus invisible is reported: focus on
-// the styled element itself, nothing else that draws, and no later
-// `:focus-visible` rule in the same file that brings an indicator back.
+// Only a removal that certainly leaves keyboard focus invisible is reported:
+// focus on the styled element itself, in no other state, nothing else drawn,
+// and no other rule in the file styling focus at all.
 testRule({
   ruleName,
   config: [true],
@@ -281,44 +271,56 @@ testRule({
       description: 'an indicator in the enclosing context covers a nested removal',
     },
     {
-      code: 'a:focus { outline: none; } a:focus-visible { outline: 2px solid; }',
-      description: 'a later focus-visible rule restores the outline',
+      code: 'a:focus::after { outline: none; }',
+      description: 'an outline on a pseudo-element is not the focus ring',
     },
     {
-      code: 'a:focus { outline: none; } a:focus-visible { box-shadow: 0 0 0 2px blue; }',
-      description: 'a later focus-visible rule draws another indicator',
+      code: 'input:focus::placeholder { outline: none; }',
+      description: 'placeholder is a pseudo-element',
     },
     {
-      code: 'a:focus, a:hover { outline: none; } a:focus-visible { outline: 2px solid; }',
-      description: 'only the focus selectors need a restore',
+      code: 'button:focus::-moz-focus-inner { outline: none; }',
+      description: 'a vendor pseudo-element is a pseudo-element',
     },
     {
-      code: '@media (min-width: 1px) { a:focus { outline: none; } } a:focus-visible { outline: 2px solid; }',
-      description: 'a root-level restore covers a removal inside a media query',
+      code: 'a:focus:hover { outline: none; }',
+      description: 'the ring is hidden only while hovered',
     },
     {
-      code: 'a:focus { outline: none !important; } a:focus-visible { outline: 2px solid !important; }',
-      description: 'an important restore beats an important removal',
+      code: 'button:focus:active { outline: none; }',
+      description: 'the ring is hidden only while pressed',
     },
     {
-      code: 'A:FOCUS { outline: none; } A:FOCUS-VISIBLE { outline: 2px solid; }',
-      description: 'pseudo-classes match a restore whatever their case',
+      code: 'button:disabled:focus { outline: none; }',
+      description: 'a disabled element cannot take focus',
     },
     {
-      code: 'a:focus { outline: none; } a:focus { outline: 2px solid; }',
-      description: 'a later rule for the same focus selector restores the outline',
+      code: '[tabindex="-1"]:focus { outline: 0 !important; }',
+      description: 'focus only scripts can move is not judged',
     },
     {
-      code: 'a:focus { outline: none; &:focus-visible { outline: 2px solid; } }',
-      description: 'a nested &:focus-visible rule restores the outline',
+      code: '@media print { a:focus { outline: none; } }',
+      description: 'there is no keyboard focus in print',
     },
     {
-      code: '.btn { &:focus { outline: none; } &:focus-visible { outline: 2px solid; } }',
-      description: 'a sibling nested rule restores a nested removal',
+      code: '.js-focus-visible :focus:not(.focus-visible) { outline: none; }',
+      description: 'the focus-visible polyfill pattern hides mouse focus only',
     },
     {
-      code: 'a:focus { outline: none; } a:focus-visible { outline: 2px solid; } a:hover { color: red; }',
-      description: 'rules after the restore are not needed',
+      code: 'body:not(.user-is-tabbing) button:focus { outline: none; }',
+      description: 'an ancestor :not() can carry input-modality state',
+    },
+    {
+      code: "[data-whatintent='mouse'] :focus { outline: none; }",
+      description: 'an ancestor attribute can carry input-modality state',
+    },
+    {
+      code: 'body.using-mouse *:focus { outline: none; }',
+      description: 'an ancestor class can carry input-modality state',
+    },
+    {
+      code: '.quux { .quuux:focus { outline: 0; } }',
+      description: 'an ancestor class from the enclosing rule is not judged',
     },
   ],
 
@@ -338,6 +340,21 @@ testRule({
       description: 'a nested &:focus is focus on the styled element',
     },
     {
+      code: 'nav > a:focus { outline: none; }',
+      message: messages.expected('nav > a:focus'),
+      description: 'type-selector ancestors carry no state',
+    },
+    {
+      code: 'a:focus:not(:hover) { outline: none; }',
+      message: messages.expected('a:focus:not(:hover)'),
+      description: 'keyboard focus without hover still loses its ring',
+    },
+    {
+      code: '@media (min-width: 600px) { a:focus { outline: none; } }',
+      message: messages.expected('a:focus'),
+      description: 'a removal under a screen media query is still judged',
+    },
+    {
       code: 'a:focus { outline: none; cursor: pointer; -webkit-transition: none; will-change: auto; }',
       message: messages.expected('a:focus'),
       description: 'properties that draw nothing are not an indicator, prefixed or not',
@@ -348,29 +365,9 @@ testRule({
       description: 'an indicator under a narrower condition does not cover the removal',
     },
     {
-      code: 'a:focus-visible { outline: 2px solid; } a:focus { outline: none; }',
-      message: messages.expected('a:focus'),
-      description: 'a restore must come after the removal',
-    },
-    {
-      code: 'a:focus { outline: none !important; } a:focus-visible { outline: 2px solid; }',
-      message: messages.expected('a:focus'),
-      description: 'a normal restore loses to an important removal',
-    },
-    {
-      code: 'a:focus { outline: none; } @media (min-width: 600px) { a:focus-visible { outline: 2px solid; } }',
-      message: messages.expected('a:focus'),
-      description: 'a restore under a narrower condition does not count',
-    },
-    {
-      code: 'a:focus { outline: none; } b:focus-visible { outline: 2px solid; }',
-      message: messages.expected('a:focus'),
-      description: 'a restore for another selector does not count',
-    },
-    {
-      code: 'a:focus, b:focus { outline: none; } a:focus-visible { outline: 2px solid; }',
-      message: messages.expected('a:focus, b:focus'),
-      description: 'a restore must cover every focus selector',
+      code: '.btn:focus { outline: none; } .btn:hover { background: blue; }',
+      message: messages.expected('.btn:focus'),
+      description: 'a rule that does not style focus restores nothing',
     },
     {
       code: 'a:focus, .b { outline: none; }',
@@ -378,9 +375,12 @@ testRule({
       description: 'a mixed list is judged by its focus selectors',
     },
     {
-      code: 'a:focus { outline: none; .icon { outline: 2px solid; } }',
-      message: messages.expected('a:focus'),
-      description: 'a nested rule for a descendant does not restore the element',
+      code: 'a:focus { outline: none; } b:focus { outline: none; }',
+      description: 'two removals are both reported',
+      warnings: [
+        { message: messages.expected('a:focus') },
+        { message: messages.expected('b:focus') },
+      ],
     },
     {
       code: 'a:focus { outline: none; } a:focus-visible { outline-style: none; outline-width: 2px; }',
@@ -389,6 +389,86 @@ testRule({
         { message: messages.expected('a:focus') },
         { message: messages.expected('a:focus-visible') },
       ],
+    },
+  ],
+});
+
+// Any other rule in the file that styles focus and draws something may be the
+// indicator: for the same element through another selector, class, layer or
+// nesting, or on a container or sibling. The rule cannot tell which, so it
+// reports nothing. A missed failure is acceptable; a false error is not.
+testRule({
+  ruleName,
+  config: [true],
+
+  accept: [
+    {
+      code: 'a:focus { outline: none; } a:focus-visible { outline: 2px solid; }',
+      description: 'a later focus-visible outline',
+    },
+    {
+      code: 'a:focus { outline: none; } a:focus-visible { box-shadow: 0 0 0 2px blue; }',
+      description: 'a later focus-visible box-shadow',
+    },
+    {
+      code: '.btn:focus-visible { box-shadow: 0 0 0 3px blue; } .btn:focus { outline: none; }',
+      description: 'an earlier box-shadow still shows',
+    },
+    {
+      code: 'a:focus-visible { outline: 2px solid !important; } a:focus { outline: none; }',
+      description: 'an earlier important outline still wins',
+    },
+    {
+      code: 'a:focus { outline: none; &:focus-visible { outline: 2px solid; } }',
+      description: 'a nested &:focus-visible rule',
+    },
+    {
+      code: 'a:focus { outline: none; .icon { outline: 2px solid; } }',
+      description: 'an indicator on a descendant while focused',
+    },
+    {
+      code: '.a { &:focus { outline: none; } } .a:focus-visible { outline: 2px solid; }',
+      description: 'removal and restore nested differently',
+    },
+    {
+      code: 'a:focus, button:focus { outline: none; } a:focus-visible { outline: 2px solid; } button:focus-visible { outline: 2px solid; }',
+      description: 'a restore split across rules',
+    },
+    {
+      code: '*:focus { outline: none; } :focus-visible { outline: 2px solid; }',
+      description: 'an implicit universal selector',
+    },
+    {
+      code: 'a[href=\'x\']:focus { outline: none; } a[href="x"]:focus-visible { outline: 2px solid; }',
+      description: 'different quoting',
+    },
+    {
+      code: '@layer reset, theme; @layer theme { :focus-visible { outline: 2px solid; } } @layer reset { :focus { outline: none; } }',
+      description: 'a later cascade layer wins whatever the source order',
+    },
+    {
+      code: '.field:focus-within { box-shadow: 0 0 0 2px blue; } input:focus { outline: none; }',
+      description: 'an indicator on the container',
+    },
+    {
+      code: 'input:focus { outline: none; } label:has(input:focus-visible) { outline: 2px solid; }',
+      description: 'an indicator on an ancestor through has()',
+    },
+    {
+      code: '.focus\\:outline-hidden:focus { outline-style: none; } .focus\\:ring-2:focus { box-shadow: 0 0 0 2px blue; }',
+      description: 'utility classes on the same element',
+    },
+    {
+      code: 'a:focus { outline: none; } b:focus-visible { outline: 2px solid; }',
+      description: 'deliberately missed: the rule cannot tell b from a',
+    },
+    {
+      code: 'a:focus-visible { outline: 2px solid; } a:focus { outline: none; }',
+      description: 'deliberately missed: a later removal that overrides the restore',
+    },
+    {
+      code: '.foo1:focus { outline: none; } .foo2:focus { outline: 1px solid red; }',
+      description: 'deliberately missed: another element styles focus',
     },
   ],
 });

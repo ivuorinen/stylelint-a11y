@@ -69,61 +69,86 @@ export const toFocusSelector = (selector) =>
 
 const FOCUS = new Set([':focus', ':focus-visible']);
 
+/** Pseudo-elements CSS 2 wrote with a single colon. */
+const LEGACY_PSEUDO_ELEMENTS = new Set([':before', ':after', ':first-line', ':first-letter']);
+
+/**
+ * States in which a hidden ring leaves keyboard focus visible or impossible:
+ * hover and active last only while a pointer acts, and a disabled element
+ * cannot take focus.
+ */
+const PASSING_STATES = new Set([':hover', ':active', ':disabled']);
+
+/** Selector parts an ancestor compound may hold without carrying state. */
+const STATELESS_ANCESTOR_PARTS = new Set(['tag', 'universal', 'combinator', 'comment']);
+
 const isFocus = (node) => node.type === 'pseudo' && FOCUS.has(node.value.toLowerCase());
 
-/**
- * True when `node` sits in the rightmost compound of a top-level selector: the
- * element the rule styles. `.menu:focus .icon` styles `.icon`, so its `:focus`
- * is an ancestor's, and pseudos inside `:is()`, `:has()` or `:not()` belong to
- * a nested selector, not this compound.
- */
-function inSubjectCompound(node) {
-  const compound = node.parent;
+/** True if the `:not()` names focus, a class, an attribute or an id. */
+function notNamesState(not) {
+  let found = false;
 
-  if (compound.type !== 'selector' || compound.parent.type !== 'root') return false;
+  not.walk((node) => {
+    if (isFocus(node) || ['class', 'attribute', 'id'].includes(node.type)) found = true;
+  });
 
-  return compound.nodes.slice(compound.index(node) + 1).every((n) => n.type !== 'combinator');
+  return found;
+}
+
+/** True if part `node` of the subject compound keeps the focus certain. */
+function keepsFocusCertain(node) {
+  if (node.type === 'attribute') {
+    return !(node.attribute.toLowerCase() === 'tabindex' && `${node.value}`.startsWith('-'));
+  }
+
+  if (node.type !== 'pseudo') return true;
+
+  const value = node.value.toLowerCase();
+
+  if (value.startsWith('::') || LEGACY_PSEUDO_ELEMENTS.has(value)) return false;
+  if (PASSING_STATES.has(value)) return false;
+
+  return value !== ':not' || !notNamesState(node);
+}
+
+/** `isCertainFocusSelector` for one parsed complex selector. */
+function isCertainFocus(selector) {
+  const subjectStart = selector.nodes.findLastIndex((node) => node.type === 'combinator') + 1;
+  const ancestors = selector.nodes.slice(0, subjectStart);
+  const subject = selector.nodes.slice(subjectStart);
+
+  return (
+    ancestors.every((node) => STATELESS_ANCESTOR_PARTS.has(node.type)) &&
+    subject.some(isFocus) &&
+    subject.every(keepsFocusCertain)
+  );
 }
 
 /**
- * True if any selector in `selector` puts `:focus` or `:focus-visible` on the
- * element it styles, without a `:not()` in the same compound that excludes
- * focus again (`a:focus:not(:focus-visible)` styles mouse focus only).
- * `:focus-within` and `:has(:focus)` style a container whose own focus state
- * is unknown, so they are not focus on the element.
+ * True if a selector in `selector` certainly styles the keyboard-focused
+ * element itself: `:focus` or `:focus-visible` in the last compound, and
+ * nothing that could confine the rule to another state. So it is false for:
+ *
+ * - focus elsewhere: on an ancestor (`.menu:focus .icon`), a container
+ *   (`:focus-within`, `:has(:focus)`) or inside `:is()`;
+ * - a pseudo-element (`a:focus::after`), whose outline is not the focus ring;
+ * - hover, active and disabled states, and `[tabindex="-1"]`, which only
+ *   scripts can focus;
+ * - a `:not()` naming focus, a class, an attribute or an id
+ *   (`:focus:not(:focus-visible)`, `:focus:not(.focus-visible)`), and any
+ *   ancestor compound beyond type and universal selectors
+ *   (`body.using-mouse :focus`): scripts set input-modality state that way,
+ *   and the rule cannot tell such state from a layout class.
  */
-export function hasSubjectFocus(selector) {
-  const compounds = new Map();
+export function isCertainFocusSelector(selector) {
+  const selectors = [];
 
   withParsedSelector(selector, (node) => {
-    if (node.type !== 'pseudo' || !inSubjectCompound(node)) return;
-
-    const seen = compounds.get(node.parent) ?? { focus: false, excluded: false };
-
-    if (isFocus(node)) seen.focus = true;
-
-    if (node.value.toLowerCase() === ':not') {
-      node.walkPseudos((inner) => {
-        if (isFocus(inner)) seen.excluded = true;
-      });
-    }
-
-    compounds.set(node.parent, seen);
+    if (node.type === 'selector' && node.parent.type === 'root') selectors.push(node);
   });
 
-  return [...compounds.values()].some(({ focus, excluded }) => focus && !excluded);
+  return selectors.some(isCertainFocus);
 }
-
-/**
- * `selector` with subject-compound `:focus` and `:focus-visible` both written
- * as lower-case `:focus-visible`, or `null` when it cannot be parsed. Mapping
- * two selectors through it tells whether a `:focus-visible` rule covers what a
- * `:focus` rule styles, whatever the case each was written in.
- */
-export const toFocusVisibleSelector = (selector) =>
-  withParsedSelector(selector, (node) => {
-    if (isFocus(node) && inSubjectCompound(node)) node.value = ':focus-visible';
-  });
 
 /**
  * True if rule `candidate` targets at least everything rule `required` targets.

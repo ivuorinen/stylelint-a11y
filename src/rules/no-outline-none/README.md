@@ -35,14 +35,6 @@ The following pattern are considered violations:
 }
 ```
 
-```scss
-.quux {
-  .quuux:focus {
-    outline: 0;
-  }
-}
-```
-
 ```css
 .qux:focus {
   outline: 0px;
@@ -62,10 +54,7 @@ The following pattern are considered violations:
 ```
 
 ```css
-.garply:focus-visible {
-  outline: 2px solid;
-}
-.garply:focus {
+nav > a:focus {
   outline: none;
 }
 ```
@@ -127,15 +116,31 @@ $primary-color: #333;
 }
 ```
 
+```css
+.garply:focus {
+  outline: none;
+}
+.waldo:focus-visible {
+  box-shadow: 0 0 0 2px blue;
+}
+```
+
+```css
+body.using-mouse :focus {
+  outline: none;
+}
+```
+
 ## What the rule reports
 
 The WCAG configs report this rule as an error, so it reports a rule only when
 the stylesheet shows that keyboard focus is left with no visible indicator. All
 three of these must hold:
 
-1. **Focus is on the styled element.** A selector in the rule has `:focus` or
-   `:focus-visible` in its last compound (`a:focus`, `.nav a:focus-visible`,
-   `&:focus`), and that compound has no `:not()` that excludes focus again.
+1. **The rule styles the keyboard-focused element itself.** A selector, with
+   CSS nesting resolved, has `:focus` or `:focus-visible` in its last compound
+   (`a:focus`, `nav > a:focus-visible`, `.btn { &:focus {} }`), and nothing
+   confines it to some other state (see below).
 2. **The outline is removed and nothing else changes.** The rule removes the
    outline through one of the properties below, and declares nothing else
    except properties that draw nothing: `cursor`, `transition` and its
@@ -146,12 +151,14 @@ three of these must hold:
    count too, since a `var()` elsewhere can draw with them. A declaration under
    a nested `@media` covers only that condition, so it does not count for a
    removal outside it.
-3. **Nothing in the same file brings an indicator back.** No later rule at the
-   same level, or at the root, whose selectors cover the focus selectors with
-   `:focus` read as `:focus-visible`, sets a visible outline or anything else
-   that draws. A rule nested directly inside the removing rule as
-   `&:focus-visible` counts too. When the removal is `!important`, a restored
-   outline must be `!important` as well.
+3. **No other rule in the file styles focus.** Any other rule whose selector,
+   or an enclosing rule's, names `:focus`, `:focus-visible` or `:focus-within`
+   and that sets a visible outline or anything else that draws may be the
+   indicator: for the same element through another selector, class, layer or
+   nesting, or on a container or a sibling. Matching selectors cannot prove
+   which, so the rule reports nothing. This misses some real failures, such as
+   a removal that comes after its own `:focus-visible` restore, and never
+   reports correct CSS.
 
 | Property        | Removing values                                 |
 | --------------- | ----------------------------------------------- |
@@ -173,8 +180,19 @@ leaves them alone:
 - `:focus-within` and `:has(:focus)`, which style a container. On a focusable
   element, `button:focus-within { outline: none }` also hides the element's own
   ring, but a class name cannot tell a button from a wrapper.
-- `:focus` inside `:is()`, `:where()` or other functional pseudo-classes.
-- Focus on an ancestor, as in `.menu:focus .icon`.
+- `:focus` inside `:is()`, `:where()` or other functional pseudo-classes, and
+  focus on an ancestor, as in `.menu:focus .icon`.
+- A pseudo-element (`a:focus::after`, `::placeholder`), whose outline is not the
+  element's focus ring.
+- `:hover`, `:active` and `:disabled` with the focus: the ring is hidden only
+  while a pointer acts, or the element cannot take focus. Also
+  `[tabindex="-1"]`, which only scripts can focus, and removals inside
+  `@media print`.
+- Input-modality patterns: a `:not()` naming focus, a class, an attribute or an
+  id (`:focus:not(:focus-visible)`, `:focus:not(.focus-visible)`), and any
+  ancestor beyond type and universal selectors (`body.using-mouse :focus`,
+  `.nav a:focus`). Scripts set mouse-or-keyboard state that way, and a class
+  name cannot tell such state from layout.
 - A restore in another stylesheet. stylelint checks one file at a time.
 
 Check these in the browser with the keyboard.
@@ -197,7 +215,8 @@ An at-rule nested inside a rule is its own declaration context and is checked
 separately, so `.a:focus { @media screen { outline: none } }` is reported just
 like the flat spelling. A nested `&:focus` rule is focus on the styled element;
 a nested child rule such as `.btn:focus { .icon { outline: none } }` styles a
-descendant and is not judged.
+descendant and is not judged, and an enclosing rule's selector counts as an
+ancestor: `.nav { a:focus { outline: none } }` is judged like `.nav a:focus`.
 
 ## Fixing
 

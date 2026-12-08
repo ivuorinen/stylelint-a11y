@@ -1,8 +1,13 @@
 import stylelint from 'stylelint';
 const { utils } = stylelint;
 import isStandardSyntaxRule from 'stylelint/lib/utils/isStandardSyntaxRule.mjs';
-import { declarationContexts, effectiveDeclaration, unprefixed } from '../../utils/declarations.js';
-import { hasSubjectFocus, toFocusVisibleSelector } from '../../utils/selectors.js';
+import {
+  declarationContexts,
+  effectiveDeclaration,
+  someContext,
+  unprefixed,
+} from '../../utils/declarations.js';
+import { isCertainFocusSelector } from '../../utils/selectors.js';
 
 export const ruleName = 'a11y/no-outline-none';
 
@@ -98,15 +103,31 @@ const effectiveOutline = (node) =>
     .map((prop) => effectiveDeclaration(node, (name) => name === prop))
     .filter(Boolean);
 
+/** True if `node` sits in `@media print`, where nothing takes keyboard focus. */
+function inPrint(node) {
+  for (let ancestor = node; ancestor; ancestor = ancestor.parent) {
+    if (
+      ancestor.type === 'atrule' &&
+      ancestor.name.toLowerCase() === 'media' &&
+      /^\s*print\s*$/i.test(ancestor.params)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 /**
  * Every declaration that removes the focus ring in `context`, one of the
  * declaration contexts of `rule`. Empty when the ring survives: nothing
- * removes it, or `context` or a context enclosing it within `rule` draws
- * something else. A nested context applies only where its enclosing ones do,
- * so their indicators cover it; the reverse is not true.
+ * removes it, it is removed only in print, or `context` or a context
+ * enclosing it within `rule` draws something else. A nested context applies
+ * only where its enclosing ones do, so their indicators cover it; the reverse
+ * is not true.
  */
 function ringRemovedBy(context, rule) {
-  const suppressing = suppressingDeclarations(context);
+  const suppressing = inPrint(context) ? [] : suppressingDeclarations(context);
 
   for (let node = context; suppressing.length > 0; node = node.parent) {
     if (node.nodes.some(drawsIndicator)) return [];
@@ -117,55 +138,48 @@ function ringRemovedBy(context, rule) {
 }
 
 /**
- * True if a rule after `rule` in the same file brings a focus indicator back
- * for every focus selector `rule` styles.
- *
- * It must sit where `rule` sits or at the root, so it applies at least
- * wherever `rule` does; one inside a narrower `@media` does not. Its
- * selectors, read with `:focus` as `:focus-visible`, must cover `rule`'s
- * focus selectors, and it must declare an indicator directly: something that
- * draws, or a visible outline, `!important` when the removal is.
- *
- * A rule nested directly in `rule` as `&:focus-visible` (or `&:focus`) also
- * restores: it styles every element `rule` does, in the focus state keyboard
- * users see, and its higher specificity wins wherever it is written.
+ * The selectors `rule` styles once CSS nesting is resolved: each enclosing
+ * rule's selector takes the place of `&`, or comes first as an ancestor when
+ * there is no `&`. Text substitution is enough here, since only the subject
+ * compound and the kinds of ancestor are judged.
  */
-function restoredLater(rule, removed) {
-  const root = rule.root();
-  const wanted = rule.selectors.filter(hasSubjectFocus).map(toFocusVisibleSelector);
-  const important = removed.some((declaration) => declaration.important);
-  let after = false;
-  let restored = false;
+function resolvedSelectors(rule) {
+  let parent = rule.parent;
 
-  root.walkRules((candidate) => {
-    if (candidate === rule) {
-      after = true;
+  while (parent.type === 'atrule') parent = parent.parent;
 
-      return;
-    }
+  if (parent.type !== 'rule') return rule.selectors;
 
-    if (!after || restored) return;
+  const enclosing = resolvedSelectors(parent);
 
-    const have = new Set(candidate.selectors.map(toFocusVisibleSelector));
-    const covers =
-      candidate.parent === rule
-        ? have.has('&:focus-visible')
-        : (candidate.parent === rule.parent || candidate.parent === root) &&
-          wanted.every((selector) => have.has(selector));
-
-    if (!covers) return;
-
-    const outline = effectiveOutline(candidate);
-    const visibleOutline =
-      outline.length > 0 &&
-      suppressingDeclarations(candidate).length === 0 &&
-      outline.some((declaration) => !important || declaration.important);
-
-    restored = visibleOutline || candidate.nodes.some(drawsIndicator);
-  });
-
-  return restored;
+  return rule.selectors.flatMap((selector) =>
+    enclosing.map((outer) =>
+      selector.includes('&') ? selector.replaceAll('&', () => outer) : `${outer} ${selector}`
+    )
+  );
 }
+
+/** True if `rule`'s selector, or an enclosing rule's, names a focus pseudo-class. */
+function mentionsFocus(rule) {
+  for (let node = rule; node; node = node.parent) {
+    if (node.type === 'rule' && /:focus/i.test(node.selector)) return true;
+  }
+
+  return false;
+}
+
+/**
+ * True if `rule` styles focus and draws something in any of its contexts: a
+ * visible outline, or a declaration counted by `drawsIndicator`.
+ */
+const drawsOnFocus = (rule) =>
+  mentionsFocus(rule) &&
+  someContext(
+    rule,
+    (context) =>
+      context.nodes.some(drawsIndicator) ||
+      (effectiveOutline(context).length > 0 && suppressingDeclarations(context).length === 0)
+  );
 
 export default function (actual) {
   return (root, result) => {
@@ -175,30 +189,43 @@ export default function (actual) {
       return;
     }
 
+    // Any other rule in the file that styles focus and draws may be the
+    // indicator: for the same element through another selector, class, layer
+    // or nesting, or on a container or sibling. Matching selectors cannot
+    // prove which, so such a rule clears every report. A missed failure is
+    // acceptable here; an error on correct CSS is not.
+    const focusRules = [];
+
     root.walkRules((rule) => {
-      if (!isStandardSyntaxRule(rule) || !rule.selectors.some(hasSubjectFocus)) {
-        return;
-      }
+      if (drawsOnFocus(rule)) focusRules.push(rule);
+    });
+
+    root.walkRules((rule) => {
+      if (!isStandardSyntaxRule(rule)) return;
+
+      const focusSelectors = resolvedSelectors(rule).filter((selector) => /:focus/i.test(selector));
+
+      if (!focusSelectors.some(isCertainFocusSelector)) return;
 
       const removed = [...declarationContexts(rule)].flatMap((context) =>
         ringRemovedBy(context, rule)
       );
 
-      if (removed.length > 0 && !restoredLater(rule, removed)) {
-        utils.report({
-          message: messages.expected(rule.selector),
-          node: rule,
-          ruleName,
-          result,
-          // `revert` restores the user-agent focus ring for exactly the
-          // property that suppressed it. Deleting the declaration would do the
-          // same but silently, and inventing a replacement ring would be a
-          // design decision this rule has no basis to make.
-          fix: () => {
-            for (const declaration of removed) declaration.value = 'revert';
-          },
-        });
-      }
+      if (removed.length === 0 || focusRules.some((other) => other !== rule)) return;
+
+      utils.report({
+        message: messages.expected(rule.selector),
+        node: rule,
+        ruleName,
+        result,
+        // `revert` restores the user-agent focus ring for exactly the
+        // property that suppressed it. Deleting the declaration would do the
+        // same but silently, and inventing a replacement ring would be a
+        // design decision this rule has no basis to make.
+        fix: () => {
+          for (const declaration of removed) declaration.value = 'revert';
+        },
+      });
     });
   };
 }

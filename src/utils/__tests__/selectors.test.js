@@ -1,36 +1,47 @@
-import { hasSubjectFocus, toFocusVisibleSelector } from '../selectors.js';
+import { isCertainFocusSelector } from '../selectors.js';
 
-describe('hasSubjectFocus', () => {
+describe('isCertainFocusSelector', () => {
   it.each([
     ['a:focus', true],
     ['a:focus-visible', true],
     ['A:FOCUS-VISIBLE', true],
     ['&:focus', true],
-    ['.nav a:focus', true],
+    ['.btn:focus', true],
+    ['input[type="text"]:focus', true],
+    ['nav a:focus', true],
+    ['nav > a:focus', true],
+    ['a:focus:not(:hover)', true],
     ['a:focus, .b', true],
     ['a:focus:not(:focus-visible), b:focus', true],
-    ['a:focus:not(:hover)', true],
+    // focus not on the styled element
     ['.menu:focus .icon', false],
     ['a:focus:not(:focus-visible)', false],
     ['.wrapper:focus-within', false],
-    ['button:focus-within', false],
     ['.card:has(:focus)', false],
     ['a:is(:focus, :hover)', false],
     ['a:hover', false],
+    // a pseudo-element is not the element's focus ring
+    ['a:focus::after', false],
+    ['a:focus:before', false],
+    ['input:focus::placeholder', false],
+    ['button:focus::-moz-focus-inner', false],
+    // the removal applies only in some other state
+    ['a:focus:hover', false],
+    ['button:focus:active', false],
+    ['button:disabled:focus', false],
+    ['[tabindex="-1"]:focus', false],
+    // an ancestor or a :not() can carry script-set input-modality state
+    ['.nav a:focus', false],
+    ['#main a:focus', false],
+    ['[data-whatintent="mouse"] :focus', false],
+    ['body.using-mouse *:focus', false],
+    ['body:not(.user-is-tabbing) button:focus', false],
+    ['ul:hover a:focus', false],
+    ['.js-focus-visible :focus:not(.focus-visible)', false],
+    [':focus:not([data-focus-visible-added])', false],
+    ['a:focus:not(#skip)', false],
     ['a:focus:', false], // unparseable
   ])('%s -> %s', (selector, expected) => {
-    expect(hasSubjectFocus(selector)).toBe(expected);
-  });
-});
-
-describe('toFocusVisibleSelector', () => {
-  it.each([
-    ['a:focus', 'a:focus-visible'],
-    ['a:focus-visible', 'a:focus-visible'],
-    ['A:FOCUS-VISIBLE', 'A:focus-visible'],
-    ['.menu:focus .icon:focus', '.menu:focus .icon:focus-visible'],
-    ['a:focus:', null],
-  ])('%s -> %s', (selector, expected) => {
-    expect(toFocusVisibleSelector(selector)).toBe(expected);
+    expect(isCertainFocusSelector(selector)).toBe(expected);
   });
 });
