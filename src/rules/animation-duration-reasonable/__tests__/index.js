@@ -53,6 +53,11 @@ testRule({
       message: messages.expected('.foo', '5s'),
       line: 1,
     },
+    {
+      code: '.foo { animation: "(" 10s, b 1s; }',
+      message: messages.expected('.foo', '5s'),
+      description: 'a parenthesis inside a string animation name does not hide the next comma',
+    },
   ],
 });
 
