@@ -79,8 +79,8 @@ const LEGACY_PSEUDO_ELEMENTS = new Set([':before', ':after', ':first-line', ':fi
  */
 const PASSING_STATES = new Set([':hover', ':active', ':disabled']);
 
-/** Selector parts an ancestor compound may hold without carrying state. */
-const STATELESS_ANCESTOR_PARTS = new Set(['tag', 'universal', 'combinator', 'comment']);
+/** Selector parts that carry no state: element names, `*`, combinators. */
+const STATELESS_PARTS = new Set(['tag', 'universal', 'combinator', 'comment']);
 
 const isFocus = (node) => node.type === 'pseudo' && FOCUS.has(node.value.toLowerCase());
 
@@ -90,6 +90,22 @@ function notNamesState(not) {
 
   not.walk((node) => {
     if (isFocus(node) || ['class', 'attribute', 'id'].includes(node.type)) found = true;
+  });
+
+  return found;
+}
+
+/**
+ * True if the argument of functional pseudo-class `node` holds anything but
+ * stateless parts: `:where(:not(:focus-visible))` and `:is(.mouse)` can
+ * confine the rule to another state, while `:nth-child(2n+1)` and
+ * `:lang(en)` cannot.
+ */
+function argumentNamesState(node) {
+  let found = false;
+
+  node.walk((part) => {
+    if (part.type !== 'selector' && !STATELESS_PARTS.has(part.type)) found = true;
   });
 
   return found;
@@ -107,8 +123,9 @@ function keepsFocusCertain(node) {
 
   if (value.startsWith('::') || LEGACY_PSEUDO_ELEMENTS.has(value)) return false;
   if (PASSING_STATES.has(value)) return false;
+  if (value === ':not') return !notNamesState(node);
 
-  return value !== ':not' || !notNamesState(node);
+  return !argumentNamesState(node);
 }
 
 /** `isCertainFocusSelector` for one parsed complex selector. */
@@ -118,7 +135,7 @@ function isCertainFocus(selector) {
   const subject = selector.nodes.slice(subjectStart);
 
   return (
-    ancestors.every((node) => STATELESS_ANCESTOR_PARTS.has(node.type)) &&
+    ancestors.every((node) => STATELESS_PARTS.has(node.type)) &&
     subject.some(isFocus) &&
     subject.every(keepsFocusCertain)
   );
@@ -135,10 +152,12 @@ function isCertainFocus(selector) {
  * - hover, active and disabled states, and `[tabindex="-1"]`, which only
  *   scripts can focus;
  * - a `:not()` naming focus, a class, an attribute or an id
- *   (`:focus:not(:focus-visible)`, `:focus:not(.focus-visible)`), and any
- *   ancestor compound beyond type and universal selectors
- *   (`body.using-mouse :focus`): scripts set input-modality state that way,
- *   and the rule cannot tell such state from a layout class.
+ *   (`:focus:not(:focus-visible)`, `:focus:not(.focus-visible)`), any other
+ *   functional pseudo-class whose argument names state
+ *   (`:focus:where(:not(:focus-visible))`), and any ancestor compound beyond
+ *   type and universal selectors (`body.using-mouse :focus`): scripts set
+ *   input-modality state that way, and the rule cannot tell such state from a
+ *   layout class.
  */
 export function isCertainFocusSelector(selector) {
   const selectors = [];

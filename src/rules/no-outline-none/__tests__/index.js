@@ -251,6 +251,10 @@ testRule({
       description: 'is() arguments are not judged',
     },
     {
+      code: 'a:focus { &:where(:not(:focus-visible)) { outline: none; } }',
+      description: 'a functional pseudo-class can confine the removal to mouse focus',
+    },
+    {
       code: '.btn:focus { .icon { outline: none; } }',
       description: 'a nested child rule styles a descendant, not the focused element',
     },

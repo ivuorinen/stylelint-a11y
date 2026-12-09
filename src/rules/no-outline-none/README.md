@@ -189,10 +189,12 @@ leaves them alone:
   `[tabindex="-1"]`, which only scripts can focus, and removals inside
   `@media print`.
 - Input-modality patterns: a `:not()` naming focus, a class, an attribute or an
-  id (`:focus:not(:focus-visible)`, `:focus:not(.focus-visible)`), and any
-  ancestor beyond type and universal selectors (`body.using-mouse :focus`,
-  `.nav a:focus`). Scripts set mouse-or-keyboard state that way, and a class
-  name cannot tell such state from layout.
+  id (`:focus:not(:focus-visible)`, `:focus:not(.focus-visible)`), any other
+  functional pseudo-class whose argument names more than element names
+  (`:focus:where(:not(:focus-visible))`), and any ancestor beyond type and
+  universal selectors (`body.using-mouse :focus`, `.nav a:focus`). Scripts set
+  mouse-or-keyboard state that way, and a class name cannot tell such state
+  from layout.
 - A restore in another stylesheet. stylelint checks one file at a time.
 
 Check these in the browser with the keyboard.

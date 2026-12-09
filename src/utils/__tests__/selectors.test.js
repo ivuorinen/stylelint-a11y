@@ -13,6 +13,9 @@ describe('isCertainFocusSelector', () => {
     ['a:focus:not(:hover)', true],
     ['a:focus, .b', true],
     ['a:focus:not(:focus-visible), b:focus', true],
+    ['li:nth-child(2n+1):focus', true],
+    ['a:lang(en):focus', true],
+    ['a:focus:is(a, button)', true],
     // focus not on the styled element
     ['.menu:focus .icon', false],
     ['a:focus:not(:focus-visible)', false],
@@ -40,6 +43,11 @@ describe('isCertainFocusSelector', () => {
     ['.js-focus-visible :focus:not(.focus-visible)', false],
     [':focus:not([data-focus-visible-added])', false],
     ['a:focus:not(#skip)', false],
+    // so can any other functional pseudo-class whose argument names state
+    ['a:focus:where(:not(:focus-visible))', false],
+    ['a:focus:is(:hover)', false],
+    ['a:focus:is(.keyboard)', false],
+    [':focus:host(.mouse)', false],
     ['a:focus:', false], // unparseable
   ])('%s -> %s', (selector, expected) => {
     expect(isCertainFocusSelector(selector)).toBe(expected);
