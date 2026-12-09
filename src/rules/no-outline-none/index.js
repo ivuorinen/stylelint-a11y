@@ -7,6 +7,7 @@ import {
   someContext,
   unprefixed,
 } from '../../utils/declarations.js';
+import { inPrintOnlyMedia } from '../../utils/media-queries.js';
 import { isCertainFocusSelector } from '../../utils/selectors.js';
 
 export const ruleName = 'a11y/no-outline-none';
@@ -103,31 +104,16 @@ const effectiveOutline = (node) =>
     .map((prop) => effectiveDeclaration(node, (name) => name === prop))
     .filter(Boolean);
 
-/** True if `node` sits in `@media print`, where nothing takes keyboard focus. */
-function inPrint(node) {
-  for (let ancestor = node; ancestor; ancestor = ancestor.parent) {
-    if (
-      ancestor.type === 'atrule' &&
-      ancestor.name.toLowerCase() === 'media' &&
-      /^\s*print\s*$/i.test(ancestor.params)
-    ) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
 /**
  * Every declaration that removes the focus ring in `context`, one of the
  * declaration contexts of `rule`. Empty when the ring survives: nothing
- * removes it, it is removed only in print, or `context` or a context
- * enclosing it within `rule` draws something else. A nested context applies
- * only where its enclosing ones do, so their indicators cover it; the reverse
- * is not true.
+ * removes it, it is removed only in print (where nothing takes keyboard
+ * focus), or `context` or a context enclosing it within `rule` draws
+ * something else. A nested context applies only where its enclosing ones do,
+ * so their indicators cover it; the reverse is not true.
  */
 function ringRemovedBy(context, rule) {
-  const suppressing = inPrint(context) ? [] : suppressingDeclarations(context);
+  const suppressing = inPrintOnlyMedia(context) ? [] : suppressingDeclarations(context);
 
   for (let node = context; suppressing.length > 0; node = node.parent) {
     if (node.nodes.some(drawsIndicator)) return [];

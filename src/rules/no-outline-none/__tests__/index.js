@@ -307,6 +307,14 @@ testRule({
       description: 'there is no keyboard focus in print',
     },
     {
+      code: '@media only print { a:focus { & { outline: none; } } }',
+      description: 'only print is print alone',
+    },
+    {
+      code: '@media PRINT AND (min-width: 0), print and (orientation: portrait) { a:focus { outline: none; } }',
+      description: 'every query in the list is a print query with a condition',
+    },
+    {
       code: '.js-focus-visible :focus:not(.focus-visible) { outline: none; }',
       description: 'the focus-visible polyfill pattern hides mouse focus only',
     },
@@ -357,6 +365,21 @@ testRule({
       code: '@media (min-width: 600px) { a:focus { outline: none; } }',
       message: messages.expected('a:focus'),
       description: 'a removal under a screen media query is still judged',
+    },
+    {
+      code: '@media print, screen { a:focus { outline: none; } }',
+      message: messages.expected('a:focus'),
+      description: 'a query list that also matches screens is still judged',
+    },
+    {
+      code: '@media not print { a:focus { outline: none; } }',
+      message: messages.expected('a:focus'),
+      description: 'not print matches every medium but print',
+    },
+    {
+      code: '@media printer { a:focus { outline: none; } }',
+      message: messages.expected('a:focus'),
+      description: 'an unknown media type is not print',
     },
     {
       code: 'a:focus { outline: none; cursor: pointer; -webkit-transition: none; will-change: auto; }',

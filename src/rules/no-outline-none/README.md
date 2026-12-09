@@ -186,8 +186,9 @@ leaves them alone:
   element's focus ring.
 - `:hover`, `:active` and `:disabled` with the focus: the ring is hidden only
   while a pointer acts, or the element cannot take focus. Also
-  `[tabindex="-1"]`, which only scripts can focus, and removals inside
-  `@media print`.
+  `[tabindex="-1"]`, which only scripts can focus, and removals inside a media
+  query that matches print alone (`print`, `only print`, `print and (…)`). A
+  list such as `print, screen` still applies on screens, so it is judged.
 - Input-modality patterns: a `:not()` naming focus, a class, an attribute or an
   id (`:focus:not(:focus-visible)`, `:focus:not(.focus-visible)`), any other
   functional pseudo-class whose argument names more than element names

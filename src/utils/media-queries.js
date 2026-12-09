@@ -12,6 +12,39 @@ export const isFeatureQuery = (node, feature) =>
   !!node.params &&
   node.params.toLowerCase().includes(feature);
 
+/** True if one media query is `print` or `only print`, with any `and` conditions. */
+const isPrintQuery = (query) => {
+  const words = query.trim().split(/\s+/);
+
+  return words[0] === 'print' || (words[0] === 'only' && words[1] === 'print');
+};
+
+/**
+ * True if `node`, or an at-rule enclosing it, is a media query that applies
+ * to print output alone.
+ *
+ * Every comma-separated query must be print: `@media screen, print` also
+ * applies on screens, and `@media not print` means everything *except* print.
+ * Queries are split into words rather than matched with
+ * `/^\s*(?:only\s+)?print\b/`, whose adjacent `\s*` and nested `\s+` make it
+ * ambiguous enough for ReDoS detectors to flag.
+ */
+export function inPrintOnlyMedia(node) {
+  // Starts at `node`, not its parent: a declaration context can itself be the
+  // nested `@media print` block, as in `.a { @media print { display: none } }`.
+  for (let ancestor = node; ancestor; ancestor = ancestor.parent) {
+    if (
+      ancestor.type === 'atrule' &&
+      ancestor.name.toLowerCase() === 'media' &&
+      ancestor.params.toLowerCase().split(',').every(isPrintQuery)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 /**
  * The `@media (<feature>)` blocks among `nodes` that can override a rule those
  * nodes are siblings of.
