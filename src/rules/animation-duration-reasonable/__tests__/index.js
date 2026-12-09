@@ -26,6 +26,10 @@ testRule({
     {
       code: '.foo { display: flex; }',
     },
+    {
+      code: '.foo { animation: a 1s cubic-bezier(0.1, 0.7, 1, 0.1) 6s, b 1s; }',
+      description: 'a delay after an easing function with commas is not a duration',
+    },
   ],
 
   reject: [
@@ -48,6 +52,16 @@ testRule({
       code: '.foo { animation: spin 10s linear infinite; }',
       message: messages.expected('.foo', '5s'),
       line: 1,
+    },
+    {
+      code: '.foo { animation: "(" 10s, b 1s; }',
+      message: messages.expected('.foo', '5s'),
+      description: 'a parenthesis inside a string animation name does not hide the next comma',
+    },
+    {
+      code: '.foo { animation: 1s a/*"*/, b 10s; }',
+      message: messages.expected('.foo', '5s'),
+      description: 'a quote inside a comment does not hide the next comma',
     },
   ],
 });
@@ -292,6 +306,12 @@ testRule({
       fixed: '.a { transition-duration: 1s, 5s; }',
       message: messages.expected('.a', '5s'),
       description: 'only the over-budget entry of the list changes',
+    },
+    {
+      code: '.a { animation: a 1s cubic-bezier(0.1, 0.7, 1, 0.1) 6s, b 10s; }',
+      fixed: '.a { animation: a 1s cubic-bezier(0.1, 0.7, 1, 0.1) 6s, b 5s; }',
+      message: messages.expected('.a', '5s'),
+      description: 'commas inside an easing function do not split the list',
     },
   ],
 });

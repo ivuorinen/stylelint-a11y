@@ -1,3 +1,4 @@
+import { CRITERIA_BY_ID } from '../wcag.js';
 import rules from './index.js';
 
 describe('rules registry', () => {
@@ -24,9 +25,24 @@ describe('rules registry', () => {
     );
   });
 
-  it('exports functions for each rule', () => {
-    for (const [, rule] of Object.entries(rules)) {
-      expect(typeof rule).toBe('function');
+  it('gives every entry a rule function and a boolean fixable', () => {
+    for (const entry of Object.values(rules)) {
+      expect(typeof entry.rule).toBe('function');
+      expect(typeof entry.fixable).toBe('boolean');
     }
+  });
+
+  it('maps rules only to criteria that exist and are not removed', () => {
+    for (const { criteria } of Object.values(rules)) {
+      for (const id of criteria) expect(CRITERIA_BY_ID.get(id)?.level).toMatch(/^A{1,3}$/);
+    }
+  });
+
+  it('declares check exactly when a rule has criteria', () => {
+    const entries = Object.values(rules);
+    const mapped = entries.filter((entry) => entry.criteria.length > 0);
+    const unmapped = entries.filter((entry) => entry.criteria.length === 0);
+    for (const { check } of mapped) expect(['certain', 'heuristic']).toContain(check);
+    for (const { check } of unmapped) expect(check).toBeUndefined();
   });
 });

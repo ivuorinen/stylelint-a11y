@@ -1,5 +1,7 @@
 # no-obsolete-attribute
 
+**Best practice.** Not a WCAG 2.2 requirement, so this rule is not part of the `wcag-aa` or `wcag-aaa` configs: obsolete HTML is a matter of HTML conformance, not WCAG (4.1.1 Parsing is removed in WCAG 2.2).
+
 Disallow obsolete attribute using.
 
 **Sources:**
@@ -36,10 +38,6 @@ img[align], a[name] {
 
 Replacing an obsolete attribute means changing the markup, not the stylesheet.
 Rewriting the selector alone would leave it matching nothing.
-
-## WCAG Reference
-
-Best practice: avoid obsolete HTML attributes in selectors.
 
 ---
 

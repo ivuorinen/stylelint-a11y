@@ -88,6 +88,10 @@ testRule({
       code: '@media only print { .nav { display: none; } }',
       description: 'only print is still print-only',
     },
+    {
+      code: '@media print and (min-width: min(400px, 500px)) { .nav { display: none; } }',
+      description: 'a comma inside parentheses does not start another query',
+    },
   ],
 
   reject: [

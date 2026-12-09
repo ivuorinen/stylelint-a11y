@@ -1,5 +1,7 @@
 # media-prefers-contrast
 
+**Best practice.** Not a WCAG 2.2 requirement, so this rule is not part of the `wcag-aa` or `wcag-aaa` configs: WCAG requires enough contrast for every user, not a `prefers-contrast` block.
+
 Require implementation of certain styles for selectors
 with colors in a `@media (prefers-contrast)` block.
 
@@ -59,14 +61,14 @@ loses the cascade and restyles nothing.
 The rule can tell that a high-contrast counterpart is missing, but not what
 colour belongs in it. Choosing it stays a design decision.
 
-## WCAG Reference
+## Related WCAG criteria
 
-[1.4.3 Contrast (Minimum) (Level AA)][contrast-min]
-and
-[1.4.6 Contrast (Enhanced) (Level AAA)][contrast-enh]
+[1.4.3 Contrast (Minimum) (Level AA)][contrast-min] and
+[1.4.6 Contrast (Enhanced) (Level AAA)][contrast-enh] set contrast ratios that
+apply to every user. Neither requires a `prefers-contrast` block.
 
-[contrast-min]: https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html
-[contrast-enh]: https://www.w3.org/WAI/WCAG21/Understanding/contrast-enhanced.html
+[contrast-min]: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum
+[contrast-enh]: https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced
 
 ---
 

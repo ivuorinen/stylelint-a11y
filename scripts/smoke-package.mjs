@@ -9,7 +9,7 @@
  * shipped from this repo before.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -45,8 +45,15 @@ try {
   );
   const shippedPaths = shipped.map((f) => f.replace(/\\/g, '/'));
 
-  for (const declaration of ['types/index.d.ts', 'types/recommended.d.ts']) {
-    check(`${declaration} is published`, shippedPaths.includes(declaration));
+  // Every file an `exports` entry points at, so a new subpath cannot ship
+  // without its implementation or its types.
+  const { exports: exportsMap } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  const exported = Object.values(exportsMap)
+    .flatMap((target) => (typeof target === 'string' ? [target] : Object.values(target)))
+    .map((target) => target.replace(/^\.\//, ''));
+
+  for (const file of exported) {
+    check(`${file} (package.json#exports) is published`, shippedPaths.includes(file));
   }
 
   writeFileSync(
@@ -60,6 +67,8 @@ try {
       "import stylelint from 'stylelint';",
       "import plugins from '@ivuorinen/stylelint-a11y';",
       'const extended = await stylelint.lint({ files: "probe.css" });',
+      'const severities = async (name) => (await stylelint.lint({ files: "probe.css",',
+      '  config: { extends: [name] } })).results[0].warnings.map((w) => w.severity).sort();',
       'const byName = await stylelint.lint({',
       "  code: 'a:focus { outline: 0px; }',",
       "  config: { plugins: ['@ivuorinen/stylelint-a11y'], rules: { 'a11y/no-outline-none': true } },",
@@ -67,6 +76,8 @@ try {
       'console.log(JSON.stringify({',
       '  pluginCount: plugins.length,',
       '  extendedWarnings: extended.results[0].warnings.length,',
+      '  "wcag-aa": await severities("@ivuorinen/stylelint-a11y/wcag-aa"),',
+      '  "wcag-aaa": await severities("@ivuorinen/stylelint-a11y/wcag-aaa"),',
       '  byNameWarnings: byName.results[0].warnings.length,',
       '  metaUrl: byName.results[0]._postcssResult.stylelint.ruleMetadata["a11y/no-outline-none"].url,',
       '  fixable: byName.results[0]._postcssResult.stylelint.ruleMetadata["a11y/no-outline-none"].fixable,',
@@ -94,6 +105,14 @@ try {
     out?.extendedWarnings === 2,
     `got ${out?.extendedWarnings} warnings`
   );
+  for (const config of ['wcag-aa', 'wcag-aaa']) {
+    const got = JSON.stringify(out?.[config]);
+    check(
+      `extends "@ivuorinen/stylelint-a11y/${config}" resolves and reports`,
+      got === '["error","warning"]',
+      `got severities ${got}`
+    );
+  }
   check('plugins: ["@ivuorinen/stylelint-a11y"] resolves', out?.byNameWarnings === 1);
   check(
     'rule metadata reaches the consumer',

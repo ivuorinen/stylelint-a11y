@@ -1,4 +1,3 @@
-import { list } from 'postcss';
 import parser from 'postcss-selector-parser';
 
 /**
@@ -68,17 +67,116 @@ export const toFocusSelector = (selector) =>
     node.value = ':focus';
   });
 
-/**
- * A selector list split into its parts.
- *
- * `list.comma` from PostCSS, not `String.split(',')`: a comma inside a
- * functional pseudo-class is part of one selector, so splitting naively tore
- * `:is(.a, .b):hover` into `:is(.a` and `.b):hover`.
- */
-const parts = (selectorList) => list.comma(selectorList);
+const FOCUS = new Set([':focus', ':focus-visible']);
+
+/** Pseudo-elements CSS 2 wrote with a single colon. */
+const LEGACY_PSEUDO_ELEMENTS = new Set([':before', ':after', ':first-line', ':first-letter']);
 
 /**
- * True if `candidate` targets at least everything `required` targets.
+ * States in which a hidden ring leaves keyboard focus visible or impossible:
+ * hover and active last only while a pointer acts, and a disabled element
+ * cannot take focus.
+ */
+const PASSING_STATES = new Set([':hover', ':active', ':disabled']);
+
+/** Selector parts that carry no state: element names, `*`, combinators. */
+const STATELESS_PARTS = new Set(['tag', 'universal', 'combinator', 'comment']);
+
+const isFocus = (node) => node.type === 'pseudo' && FOCUS.has(node.value.toLowerCase());
+
+/** True if the `:not()` names focus, a class, an attribute or an id. */
+function notNamesState(not) {
+  let found = false;
+
+  not.walk((node) => {
+    if (isFocus(node) || ['class', 'attribute', 'id'].includes(node.type)) found = true;
+  });
+
+  return found;
+}
+
+/**
+ * True if the argument of functional pseudo-class `node` holds anything but
+ * stateless parts: `:where(:not(:focus-visible))` and `:is(.mouse)` can
+ * confine the rule to another state, while `:nth-child(2n+1)` and
+ * `:lang(en)` cannot.
+ */
+function argumentNamesState(node) {
+  let found = false;
+
+  node.walk((part) => {
+    if (part.type !== 'selector' && !STATELESS_PARTS.has(part.type)) found = true;
+  });
+
+  return found;
+}
+
+/** True if part `node` of the subject compound keeps the focus certain. */
+function keepsFocusCertain(node) {
+  if (node.type === 'attribute') {
+    return !(node.attribute.toLowerCase() === 'tabindex' && `${node.value}`.startsWith('-'));
+  }
+
+  if (node.type !== 'pseudo') return true;
+
+  const value = node.value.toLowerCase();
+
+  if (value.startsWith('::') || LEGACY_PSEUDO_ELEMENTS.has(value)) return false;
+  if (PASSING_STATES.has(value)) return false;
+  if (value === ':not') return !notNamesState(node);
+
+  return !argumentNamesState(node);
+}
+
+/** `isCertainFocusSelector` for one parsed complex selector. */
+function isCertainFocus(selector) {
+  const subjectStart = selector.nodes.findLastIndex((node) => node.type === 'combinator') + 1;
+  const ancestors = selector.nodes.slice(0, subjectStart);
+  const subject = selector.nodes.slice(subjectStart);
+
+  return (
+    ancestors.every((node) => STATELESS_PARTS.has(node.type)) &&
+    subject.some(isFocus) &&
+    subject.every(keepsFocusCertain)
+  );
+}
+
+/**
+ * True if a selector in `selector` certainly styles the keyboard-focused
+ * element itself: `:focus` or `:focus-visible` in the last compound, and
+ * nothing that could confine the rule to another state. So it is false for:
+ *
+ * - focus elsewhere: on an ancestor (`.menu:focus .icon`), a container
+ *   (`:focus-within`, `:has(:focus)`) or inside `:is()`;
+ * - a pseudo-element (`a:focus::after`), whose outline is not the focus ring;
+ * - hover, active and disabled states, and `[tabindex="-1"]`, which only
+ *   scripts can focus;
+ * - a `:not()` naming focus, a class, an attribute or an id
+ *   (`:focus:not(:focus-visible)`, `:focus:not(.focus-visible)`), any other
+ *   functional pseudo-class whose argument names state
+ *   (`:focus:where(:not(:focus-visible))`), and any ancestor compound beyond
+ *   type and universal selectors (`body.using-mouse :focus`): scripts set
+ *   input-modality state that way, and the rule cannot tell such state from a
+ *   layout class.
+ */
+export function isCertainFocusSelector(selector) {
+  const selectors = [];
+
+  withParsedSelector(selector, (node) => {
+    if (node.type === 'selector' && node.parent.type === 'root') selectors.push(node);
+  });
+
+  return selectors.some(isCertainFocus);
+}
+
+/**
+ * True if rule `candidate` targets at least everything rule `required` targets.
+ *
+ * Compares `Rule#selectors`, PostCSS's split of the selector list, not
+ * `String.split(',')`: a comma inside a functional pseudo-class is part of one
+ * selector, so splitting naively tore `:is(.a, .b):hover` into `:is(.a` and
+ * `.b):hover`. Reading it from the nodes also keeps `postcss` out of this
+ * plugin's imports, as stylelint asks of plugins.
  *
  * Coverage, not equality, is what makes an override a counterpart: a block
  * written for `.a:hover, .a:focus` applies to every element `.a:hover` applies
@@ -89,7 +187,7 @@ const parts = (selectorList) => list.comma(selectorList);
  * does not cover a rule that also styles `.b`.
  */
 export function coversSelectors(candidate, required) {
-  const have = new Set(parts(candidate));
+  const have = new Set(candidate.selectors);
 
-  return parts(required).every((part) => have.has(part));
+  return required.selectors.every((part) => have.has(part));
 }

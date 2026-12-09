@@ -1,8 +1,8 @@
 import type { Config } from 'stylelint';
 
 /**
- * The shareable config: registers this plugin and turns on the rules marked
- * `x` in the README.
+ * An alias of `@ivuorinen/stylelint-a11y/wcag-aa`, kept for configs that
+ * already extend it.
  *
  * @example
  * // .stylelintrc.json

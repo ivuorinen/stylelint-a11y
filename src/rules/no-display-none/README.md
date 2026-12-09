@@ -1,5 +1,7 @@
 # no-display-none
 
+**Best practice.** Not a WCAG 2.2 requirement, so this rule is not part of the `wcag-aa` or `wcag-aaa` configs: `display: none` is a valid way to hide content.
+
 Sources that will help you do without `{ display: none; }` and hide the content:
 
 - [CSS Tricks](https://css-tricks.com/places-its-tempting-to-use-display-none-but-dont/)
@@ -66,10 +68,6 @@ meant for assistive technology only needs a visually-hidden pattern, content
 meant for nobody should be removed from the document, and content hidden
 temporarily may want `hidden` or `inert`. The rule cannot tell these apart, and
 each is a different multi-declaration change.
-
-## WCAG Reference
-
-[1.3.2 Meaningful Sequence (Level A)](https://www.w3.org/WAI/WCAG21/Understanding/meaningful-sequence.html)
 
 ---
 

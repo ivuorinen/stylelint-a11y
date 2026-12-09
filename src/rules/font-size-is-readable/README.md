@@ -1,5 +1,7 @@
 # font-size-is-readable
 
+**Best practice.** Not a WCAG 2.2 requirement, so this rule is not part of the `wcag-aa` or `wcag-aaa` configs: WCAG sets no minimum font size, and 1.4.4 Resize Text is about resizing.
+
 Disallow font sizes less than 15px (or 11.25pt).
 
 **Sources:**
@@ -70,9 +72,10 @@ author used: `10px` becomes `15px`, `8pt` becomes `11.25pt`, `0.5rem` becomes
 `0.9375rem`. In the `font` shorthand only the size component changes; family,
 weight, style and line-height are preserved.
 
-## WCAG Reference
+## Related WCAG criteria
 
-[1.4.4 Resize Text (Level AA)](https://www.w3.org/WAI/WCAG21/Understanding/resize-text.html)
+[1.4.4 Resize Text (Level AA)](https://www.w3.org/WAI/WCAG22/Understanding/resize-text) requires text to resize up
+to 200% without loss of content or function. It sets no minimum font size.
 
 ---
 
