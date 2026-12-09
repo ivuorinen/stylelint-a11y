@@ -73,6 +73,10 @@
     "jest-preset-stylelint": "^10",
     "prettier": "^3"
   },
+  "overrides": {
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.8"
+  },
   "publishConfig": {
     "access": "public",
     "provenance": true
