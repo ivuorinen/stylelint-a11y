@@ -14,6 +14,15 @@ describe('splitTopLevelCommas', () => {
     ['"a \\" (" 1s, b 2s', ['"a \\" (" 1s', ' b 2s']],
     ['a\\( 1s, b 2s', ['a\\( 1s', ' b 2s']],
     ['a\\, b', ['a\\, b']],
+    ['a\\', ['a\\']],
+    // quotes, parentheses and commas inside comments are text; a comment
+    // opener inside a string is text; an unclosed comment runs to the end
+    ['1s a/*"*/, b 10s', ['1s a/*"*/', ' b 10s']],
+    ['a/*(*/, b', ['a/*(*/', ' b']],
+    ['a/*,*/b, c', ['a/*,*/b', ' c']],
+    ['a/*/, b*/, c', ['a/*/, b*/', ' c']],
+    ['"/*", a, b', ['"/*"', ' a', ' b']],
+    ['a /* b, c', ['a /* b, c']],
   ])('%s', (value, parts) => {
     expect(splitTopLevelCommas(value)).toEqual(parts);
     expect(parts.join(',')).toBe(value);

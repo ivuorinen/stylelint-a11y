@@ -58,6 +58,11 @@ testRule({
       message: messages.expected('.foo', '5s'),
       description: 'a parenthesis inside a string animation name does not hide the next comma',
     },
+    {
+      code: '.foo { animation: 1s a/*"*/, b 10s; }',
+      message: messages.expected('.foo', '5s'),
+      description: 'a quote inside a comment does not hide the next comma',
+    },
   ],
 });
 
