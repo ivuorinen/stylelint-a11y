@@ -1,3 +1,5 @@
+import { splitTopLevelCommas } from './lists.js';
+
 /**
  * True if an at-rule is a *media query* mentioning `feature`.
  *
@@ -36,7 +38,7 @@ export function inPrintOnlyMedia(node) {
     if (
       ancestor.type === 'atrule' &&
       ancestor.name.toLowerCase() === 'media' &&
-      ancestor.params.toLowerCase().split(',').every(isPrintQuery)
+      splitTopLevelCommas(ancestor.params.toLowerCase()).every(isPrintQuery)
     ) {
       return true;
     }

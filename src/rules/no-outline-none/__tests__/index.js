@@ -315,6 +315,10 @@ testRule({
       description: 'every query in the list is a print query with a condition',
     },
     {
+      code: '@media print and (min-width: clamp(1px, calc(2px), 3px)) { a:focus { outline: none; } }',
+      description: 'commas inside parentheses, nested or not, do not start another query',
+    },
+    {
       code: '.js-focus-visible :focus:not(.focus-visible) { outline: none; }',
       description: 'the focus-visible polyfill pattern hides mouse focus only',
     },

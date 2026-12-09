@@ -3,6 +3,7 @@ const { utils } = stylelint;
 import isStandardSyntaxRule from 'stylelint/lib/utils/isStandardSyntaxRule.mjs';
 import { declarationContexts, effectiveDeclaration, unprefixed } from '../../utils/declarations.js';
 import { formatNumber } from '../../utils/lengths.js';
+import { splitTopLevelCommas } from '../../utils/lists.js';
 
 export const ruleName = 'a11y/animation-duration-reasonable';
 
@@ -143,9 +144,9 @@ export default function (actual, options) {
               : parseDurationToSeconds;
 
           // A comma-separated list declares one duration per animation; any one
-          // of them over the threshold is a violation.
-          return value
-            .split(',')
+          // of them over the threshold is a violation. Commas inside an easing
+          // function such as cubic-bezier() do not separate animations.
+          return splitTopLevelCommas(value)
             .map((segment) => readDuration(segment.trim()))
             .some((duration) => !isNaN(duration) && duration > maxDurationS);
         });
@@ -163,8 +164,7 @@ export default function (actual, options) {
               const prop = unprefixed(decl.prop.toLowerCase());
               const isShorthand = prop === 'animation' || prop === 'transition';
 
-              decl.value = decl.value
-                .split(',')
+              decl.value = splitTopLevelCommas(decl.value)
                 .map((segment) => clampSegment(segment, isShorthand, maxDurationS))
                 .join(',');
             }
