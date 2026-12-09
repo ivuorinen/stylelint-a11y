@@ -334,6 +334,10 @@ testRule({
       code: '.quux { .quuux:focus { outline: 0; } }',
       description: 'an ancestor class from the enclosing rule is not judged',
     },
+    {
+      code: `${'a, b { '.repeat(10)}&:focus { outline: none; }${' }'.repeat(10)}`,
+      description: 'a rule whose nesting resolves to over 1,000 selectors is skipped',
+    },
   ],
 
   reject: [

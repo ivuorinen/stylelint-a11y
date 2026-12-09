@@ -124,10 +124,18 @@ function ringRemovedBy(context, rule) {
 }
 
 /**
+ * Most selectors a rule may resolve to. Each nesting level multiplies the
+ * count by its list length, so deep nesting of lists grows it exponentially.
+ */
+const MAX_RESOLVED_SELECTORS = 1000;
+
+/**
  * The selectors `rule` styles once CSS nesting is resolved: each enclosing
  * rule's selector takes the place of `&`, or comes first as an ancestor when
  * there is no `&`. Text substitution is enough here, since only the subject
- * compound and the kinds of ancestor are judged.
+ * compound and the kinds of ancestor are judged. Empty past
+ * `MAX_RESOLVED_SELECTORS`, which skips the rule: a missed report is
+ * acceptable, a lint run that never ends is not.
  */
 function resolvedSelectors(rule) {
   let parent = rule.parent;
@@ -137,6 +145,8 @@ function resolvedSelectors(rule) {
   if (parent.type !== 'rule') return rule.selectors;
 
   const enclosing = resolvedSelectors(parent);
+
+  if (rule.selectors.length * enclosing.length > MAX_RESOLVED_SELECTORS) return [];
 
   return rule.selectors.flatMap((selector) =>
     enclosing.map((outer) =>
@@ -187,7 +197,9 @@ export default function (actual) {
     });
 
     root.walkRules((rule) => {
-      if (!isStandardSyntaxRule(rule)) return;
+      // Resolved selectors join the rule's own and its enclosing selectors,
+      // so `:focus` can only appear in them if one of those names it.
+      if (!isStandardSyntaxRule(rule) || !mentionsFocus(rule)) return;
 
       const focusSelectors = resolvedSelectors(rule).filter((selector) => /:focus/i.test(selector));
 
