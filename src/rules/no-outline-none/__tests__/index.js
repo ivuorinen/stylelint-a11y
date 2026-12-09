@@ -335,8 +335,12 @@ testRule({
       description: 'an ancestor class from the enclosing rule is not judged',
     },
     {
-      code: `${'a, b { '.repeat(10)}&:focus { outline: none; }${' }'.repeat(10)}`,
-      description: 'a rule whose nesting resolves to over 1,000 selectors is skipped',
+      code: `${'a, b { '.repeat(13)}&:focus { outline: none; }${' }'.repeat(13)}`,
+      description: 'nested selector lists past 100,000 resolved characters are skipped',
+    },
+    {
+      code: `a { ${'& & { '.repeat(18)}&:focus { outline: none; }${' }'.repeat(18)} }`,
+      description: 'repeated & past 100,000 resolved characters is skipped',
     },
   ],
 

@@ -124,18 +124,20 @@ function ringRemovedBy(context, rule) {
 }
 
 /**
- * Most selectors a rule may resolve to. Each nesting level multiplies the
- * count by its list length, so deep nesting of lists grows it exponentially.
+ * Most characters a rule's resolved selectors may hold in total. Each nesting
+ * level multiplies the selector count by its list length, and each `&`
+ * repeats the enclosing selector, so either grows the text exponentially.
  */
-const MAX_RESOLVED_SELECTORS = 1000;
+const MAX_RESOLVED_LENGTH = 100_000;
 
 /**
  * The selectors `rule` styles once CSS nesting is resolved: each enclosing
  * rule's selector takes the place of `&`, or comes first as an ancestor when
  * there is no `&`. Text substitution is enough here, since only the subject
  * compound and the kinds of ancestor are judged. Empty past
- * `MAX_RESOLVED_SELECTORS`, which skips the rule: a missed report is
- * acceptable, a lint run that never ends is not.
+ * `MAX_RESOLVED_LENGTH`, which skips the rule: a missed report is acceptable,
+ * a lint run that never ends is not. Each length is counted before its
+ * selector is built, so no oversized string is ever allocated.
  */
 function resolvedSelectors(rule) {
   let parent = rule.parent;
@@ -145,14 +147,24 @@ function resolvedSelectors(rule) {
   if (parent.type !== 'rule') return rule.selectors;
 
   const enclosing = resolvedSelectors(parent);
+  const resolved = [];
+  let length = 0;
 
-  if (rule.selectors.length * enclosing.length > MAX_RESOLVED_SELECTORS) return [];
+  for (const selector of rule.selectors) {
+    const ampersands = selector.split('&').length - 1;
 
-  return rule.selectors.flatMap((selector) =>
-    enclosing.map((outer) =>
-      selector.includes('&') ? selector.replaceAll('&', () => outer) : `${outer} ${selector}`
-    )
-  );
+    for (const outer of enclosing) {
+      length += ampersands
+        ? selector.length + ampersands * (outer.length - 1)
+        : outer.length + 1 + selector.length;
+
+      if (length > MAX_RESOLVED_LENGTH) return [];
+
+      resolved.push(ampersands ? selector.replaceAll('&', () => outer) : `${outer} ${selector}`);
+    }
+  }
+
+  return resolved;
 }
 
 /** True if `rule`'s selector, or an enclosing rule's, names a focus pseudo-class. */

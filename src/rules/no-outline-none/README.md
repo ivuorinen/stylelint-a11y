@@ -196,8 +196,9 @@ leaves them alone:
   universal selectors (`body.using-mouse :focus`, `.nav a:focus`). Scripts set
   mouse-or-keyboard state that way, and a class name cannot tell such state
   from layout.
-- A rule nested so deeply in selector lists that it resolves to more than
-  1,000 selectors, which would take too long to expand.
+- A rule nested so deeply, in selector lists or repeated `&`, that its
+  resolved selectors would exceed 100,000 characters, which would take too long
+  to expand.
 - A restore in another stylesheet. stylelint checks one file at a time.
 
 Check these in the browser with the keyboard.
