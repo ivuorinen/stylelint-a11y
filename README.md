@@ -50,6 +50,7 @@ Each rule links to its documentation, with examples and options.
 | [no-color-only-links](src/rules/no-color-only-links/README.md) | 1.4.1 (A) | AA, AAA | warning | no |
 | [no-display-none](src/rules/no-display-none/README.md) | — | best practice | — | no |
 | [no-flashing-animation](src/rules/no-flashing-animation/README.md) | 2.3.1 (A) | AA, AAA | warning | no |
+| [no-image-replaced-heading](src/rules/no-image-replaced-heading/README.md) | 1.4.5 (AA) | AA, AAA | warning | no |
 | [no-important-on-focus](src/rules/no-important-on-focus/README.md) | — | best practice | — | yes |
 | [no-obsolete-attribute](src/rules/no-obsolete-attribute/README.md) | — | best practice | — | no |
 | [no-obsolete-element](src/rules/no-obsolete-element/README.md) | — | best practice | — | no |
@@ -131,7 +132,7 @@ the running page. A clean run is not a WCAG conformance claim.
 <!-- coverage:start -->
 
 - Level A: 7 checked, 0 not yet checked, 24 not checkable from CSS
-- Level AA: 9 checked, 1 not yet checked, 14 not checkable from CSS
+- Level AA: 10 checked, 0 not yet checked, 14 not checkable from CSS
 - Level AAA: 3 checked, 6 not yet checked, 22 not checkable from CSS
 
 ### Level A
@@ -180,7 +181,7 @@ the running page. A clean run is not a WCAG conformance claim.
 | 1.3.5 | Identify Input Purpose | Not checkable from CSS | Depends on HTML elements, attributes or text alternatives. |
 | 1.4.3 | Contrast (Minimum) | Checked | `a11y/text-contrast-is-sufficient` (error): literal `color` and `background-color` pairs in one rule: 3:1, or 4.5:1 when the rule sets a font size below large |
 | 1.4.4 | Resize Text | Checked | `a11y/no-viewport-font-size` (error): font sizes written only in viewport units |
-| 1.4.5 | Images of Text | Not yet checked | CSS image replacement (off-screen text with a background image) |
+| 1.4.5 | Images of Text | Checked | `a11y/no-image-replaced-heading` (warning): CSS image replacement on headings (off-screen text with a background image) |
 | 1.4.10 | Reflow | Checked | `a11y/no-wide-fixed-width` (warning): fixed widths that force horizontal scrolling |
 | 1.4.11 | Non-text Contrast | Checked | `a11y/focus-ring-contrast-is-sufficient` (warning): focus rings against the background colour their own rule sets |
 | 1.4.12 | Text Spacing | Checked | `a11y/no-clipped-text` (warning): fixed heights with `overflow: hidden` on text |

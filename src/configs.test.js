@@ -13,6 +13,7 @@ const AA = [
   'no-clipped-text',
   'no-color-only-links',
   'no-flashing-animation',
+  'no-image-replaced-heading',
   'no-orientation-lock',
   'no-outline-none',
   'no-viewport-font-size',

@@ -19,6 +19,7 @@ describe('rules registry', () => {
         'no-color-only-links',
         'no-display-none',
         'no-flashing-animation',
+        'no-image-replaced-heading',
         'no-important-on-focus',
         'no-obsolete-attribute',
         'no-obsolete-element',

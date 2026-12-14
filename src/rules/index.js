@@ -12,6 +12,7 @@ import noClippedText from './no-clipped-text/index.js';
 import noColorOnlyLinks from './no-color-only-links/index.js';
 import noDisplayNone from './no-display-none/index.js';
 import noFlashingAnimation from './no-flashing-animation/index.js';
+import noImageReplacedHeading from './no-image-replaced-heading/index.js';
 import noImportantOnFocus from './no-important-on-focus/index.js';
 import noObsoleteAttribute from './no-obsolete-attribute/index.js';
 import noObsoleteElement from './no-obsolete-element/index.js';
@@ -102,6 +103,12 @@ export default {
   'no-flashing-animation': {
     rule: noFlashingAnimation,
     criteria: ['2.3.1'],
+    check: 'heuristic',
+    fixable: false,
+  },
+  'no-image-replaced-heading': {
+    rule: noImageReplacedHeading,
+    criteria: ['1.4.5'],
     check: 'heuristic',
     fixable: false,
   },

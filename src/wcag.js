@@ -96,7 +96,7 @@ export const CRITERIA = [
     id: '1.4.5',
     title: 'Images of Text',
     level: 'AA',
-    css: 'CSS image replacement (off-screen text with a background image)',
+    css: 'CSS image replacement on headings (off-screen text with a background image)',
   },
   {
     id: '1.4.6',
