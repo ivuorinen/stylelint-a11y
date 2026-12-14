@@ -47,6 +47,7 @@ Each rule links to its documentation, with examples and options.
 | [media-prefers-contrast](src/rules/media-prefers-contrast/README.md) | — | best practice | — | no |
 | [media-prefers-reduced-motion](src/rules/media-prefers-reduced-motion/README.md) | 2.3.3 (AAA) | AAA | warning | yes |
 | [no-clipped-text](src/rules/no-clipped-text/README.md) | 1.4.12 (AA) | AA, AAA | warning | no |
+| [no-color-only-links](src/rules/no-color-only-links/README.md) | 1.4.1 (A) | AA, AAA | warning | no |
 | [no-display-none](src/rules/no-display-none/README.md) | — | best practice | — | no |
 | [no-flashing-animation](src/rules/no-flashing-animation/README.md) | 2.3.1 (A) | AA, AAA | warning | no |
 | [no-important-on-focus](src/rules/no-important-on-focus/README.md) | — | best practice | — | yes |
@@ -129,7 +130,7 @@ the running page. A clean run is not a WCAG conformance claim.
 
 <!-- coverage:start -->
 
-- Level A: 6 checked, 1 not yet checked, 24 not checkable from CSS
+- Level A: 7 checked, 0 not yet checked, 24 not checkable from CSS
 - Level AA: 9 checked, 1 not yet checked, 14 not checkable from CSS
 - Level AAA: 3 checked, 6 not yet checked, 22 not checkable from CSS
 
@@ -144,7 +145,7 @@ the running page. A clean run is not a WCAG conformance claim.
 | 1.3.1 | Info and Relationships | Not checkable from CSS | Depends on HTML elements, attributes or text alternatives. |
 | 1.3.2 | Meaningful Sequence | Checked | `a11y/no-visual-reordering` (warning): `order` and `*-reverse` flex directions that reorder content |
 | 1.3.3 | Sensory Characteristics | Not checkable from CSS | Depends on wording, language or how pages are organised. |
-| 1.4.1 | Use of Color | Not yet checked | links whose underline is removed with no cue other than colour |
+| 1.4.1 | Use of Color | Checked | `a11y/no-color-only-links` (warning): links whose underline is removed with no cue other than colour |
 | 1.4.2 | Audio Control | Not checkable from CSS | Audio and video content is not expressed in CSS. |
 | 2.1.1 | Keyboard | Checked | `a11y/selector-pseudo-class-focus` (warning): hover styles without a focus counterpart |
 | 2.1.2 | No Keyboard Trap | Not checkable from CSS | Depends on scripting, timing or interaction handling. |

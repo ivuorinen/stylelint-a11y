@@ -11,6 +11,7 @@ const AA = [
   'focus-ring-contrast-is-sufficient',
   'generated-content-has-alt-text',
   'no-clipped-text',
+  'no-color-only-links',
   'no-flashing-animation',
   'no-orientation-lock',
   'no-outline-none',

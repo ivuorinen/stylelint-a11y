@@ -9,6 +9,7 @@ import mediaPrefersColorScheme from './media-prefers-color-scheme/index.js';
 import mediaPrefersContrast from './media-prefers-contrast/index.js';
 import mediaPrefersReducedMotion from './media-prefers-reduced-motion/index.js';
 import noClippedText from './no-clipped-text/index.js';
+import noColorOnlyLinks from './no-color-only-links/index.js';
 import noDisplayNone from './no-display-none/index.js';
 import noFlashingAnimation from './no-flashing-animation/index.js';
 import noImportantOnFocus from './no-important-on-focus/index.js';
@@ -88,6 +89,12 @@ export default {
   'no-clipped-text': {
     rule: noClippedText,
     criteria: ['1.4.12'],
+    check: 'heuristic',
+    fixable: false,
+  },
+  'no-color-only-links': {
+    rule: noColorOnlyLinks,
+    criteria: ['1.4.1'],
     check: 'heuristic',
     fixable: false,
   },
