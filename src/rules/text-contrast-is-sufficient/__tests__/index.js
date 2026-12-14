@@ -5,6 +5,10 @@ testRule({
   config: [true],
 
   accept: [
+    // a disabled state named on an enclosing rule
+    'fieldset[disabled] { & label { color: #aaa; background: #fff; } }',
+    '.is-disabled { .btn { color: #aaa; background: #fff; } }',
+    '.form:disabled { @media screen { & .hint { color: #aaa; background: #fff; } } }',
     // text over an image or gradient: the stylesheet cannot show its contrast
     '.hero { background-image: url(x.jpg); background-color: #fff; color: #eee; }',
     '.hero { background: url(x.jpg); background-color: #333; color: #444; }',
@@ -37,6 +41,7 @@ testRule({
 
   reject: [
     ['.a { color: #ccc; background-color: #fff; }', ['.a', '1.6', '3']],
+    ['.card { & p { color: #ccc; background: #fff; } }', ['& p', '1.6', '3']],
     ['.a { COLOR: #CCC; BACKGROUND: #FFF; }', ['.a', '1.6', '3']], // Review Focus 1
     ['.a { color: hsl(0 0% 80%); background: #fff; }', ['.a', '1.6', '3']],
     ['.a { color: rgb(0 0 0 / 20%); background: #fff; }', ['.a', '1.6', '3']],

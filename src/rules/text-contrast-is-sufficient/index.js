@@ -12,6 +12,7 @@ import {
 import {
   declarationContexts,
   effectiveDeclaration,
+  enclosingRules,
   isVisuallyHidden,
   unprefixed,
 } from '../../utils/declarations.js';
@@ -145,7 +146,13 @@ export default function (actual) {
     }
 
     root.walkRules((rule) => {
-      if (!isStandardSyntaxRule(rule) || !rule.selector || showsDisabledState(rule.selector)) {
+      if (!isStandardSyntaxRule(rule) || !rule.selector) {
+        return;
+      }
+
+      // `fieldset[disabled] { & label { … } }` styles the disabled look as much as
+      // `fieldset[disabled] label` does.
+      if ([rule, ...enclosingRules(rule)].some((r) => showsDisabledState(r.selector))) {
         return;
       }
 

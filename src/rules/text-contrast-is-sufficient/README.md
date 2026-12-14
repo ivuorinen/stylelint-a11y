@@ -73,7 +73,9 @@ The rule judges only what one rule shows, and skips what it cannot know:
   `text-shadow`, `background-clip: text`, `-webkit-text-fill-color` and
   `-webkit-text-stroke`;
 - disabled states, which WCAG exempts: `:disabled`, `[disabled]`,
-  `[aria-disabled]`, and class names containing `disabled` or `inactive`;
+  `[aria-disabled]`, and class names containing `disabled` or `inactive`, in
+  the rule's own selector or in a rule it is nested in
+  (`fieldset[disabled] { & label { … } }`);
 - `color: transparent` and visually hidden text (`clip: rect(0 0 0 0)`,
   `clip-path: inset(50%)`, or a 1px box);
 - print-only styles;
