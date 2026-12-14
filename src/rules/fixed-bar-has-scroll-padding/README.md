@@ -63,6 +63,17 @@ html {
 }
 ```
 
+```css
+/* as tall as the viewport: also an overlay */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+}
+```
+
 ## What the rule skips
 
 - Rules that set `display: none` or `visibility: hidden`.

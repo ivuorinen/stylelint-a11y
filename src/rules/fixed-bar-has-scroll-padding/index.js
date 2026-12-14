@@ -19,6 +19,9 @@ const PINNED_POSITIONS = new Set(['fixed', 'sticky', '-webkit-sticky']);
 /** Widths that span the viewport. */
 const FULL_WIDTHS = new Set(['100%', '100vw']);
 
+/** Heights that fill the viewport, which make a pinned box an overlay rather than a bar. */
+const FULL_HEIGHTS = new Set(['100%', '100vh', '100dvh', '100svh', '100lvh']);
+
 /** Table parts: a sticky table header scrolls with its table, not over the page. */
 const TABLE_PARTS = new Set(['table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption']);
 
@@ -27,9 +30,17 @@ const effectiveText = (context, isTarget) =>
 
 const isPinned = (side) => side !== null && toPx(side) === 0;
 
+/** True when `context` makes the box as tall as the viewport, through its height or minimum. */
+const fillsHeight = (context) =>
+  [
+    effectiveText(context, (name) => name === 'height' || name === 'block-size'),
+    effectiveText(context, (name) => name === 'min-height' || name === 'min-block-size'),
+  ].some((value) => FULL_HEIGHTS.has(value));
+
 /**
  * The `position` declaration of a bar that `context` pins to the top or bottom edge across
- * the page, or `null`. A box pinned to both edges is an overlay, not a bar.
+ * the page, or `null`. A box pinned to both edges, or as tall as the viewport, is an overlay
+ * such as a modal backdrop, not a bar.
  */
 function pinnedBar(context) {
   const position = effectiveDeclaration(context, (name) => name === 'position');
@@ -40,7 +51,7 @@ function pinnedBar(context) {
 
   const sides = boxSides(context, 'inset');
 
-  if (isPinned(sides.top) === isPinned(sides.bottom)) return null;
+  if (isPinned(sides.top) === isPinned(sides.bottom) || fillsHeight(context)) return null;
 
   const width = effectiveText(context, (name) => name === 'width' || name === 'inline-size');
   const spans = (isPinned(sides.left) && isPinned(sides.right)) || FULL_WIDTHS.has(width);
