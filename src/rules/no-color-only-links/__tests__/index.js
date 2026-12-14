@@ -19,6 +19,12 @@ testRule({
     'p a { text-decoration: none; background-image: linear-gradient(currentColor, currentColor); }',
     'p a { text-decoration: none; background: url(dot.svg) bottom repeat-x; }',
     'p a { text-decoration: none; border-block-end: 2px dotted; }',
+    // bold and italic are cues other than colour (WCAG failure F73)
+    'p a { text-decoration: none; font-weight: 700; }',
+    'p a { text-decoration: none; font-weight: BOLD; }',
+    'p a { text-decoration: none; font-weight: bolder; }',
+    'p a { text-decoration: none; font-style: italic; }',
+    'p a { text-decoration: none; font-style: oblique 10deg; }',
     // hover and focus cues written with nesting
     'p a { text-decoration: none; &:hover { text-decoration: underline; } }',
     'p a { text-decoration: none; @media (hover: hover) { &:hover { text-decoration: underline; } } }',
@@ -36,6 +42,9 @@ testRule({
     ['p a { text-decoration: none; border-bottom: 0; background: red; }', 'p a'],
     ['p a { text-decoration: none; box-shadow: none; background-image: none; }', 'p a'],
     ['p a { text-decoration: none; } p a:active { text-decoration: underline; }', 'p a'],
+    ['p a { text-decoration: none; font-weight: 500; }', 'p a'],
+    ['p a { text-decoration: none; font-weight: normal; font-style: normal; }', 'p a'],
+    ['p a { text-decoration: none; font-weight: var(--link-weight); }', 'p a'],
     // `&:hover` on something other than a link is not a link cue
     ['p a { text-decoration: none; } .x { &:hover { text-decoration: underline; } }', 'p a'],
     ['p a { text-decoration: none; } :hover { text-decoration: underline; }', 'p a'],

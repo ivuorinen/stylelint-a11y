@@ -18,6 +18,9 @@ that sets `text-decoration` or `text-decoration-line` to `none` and draws no
 other cue in the same rule:
 
 - an underline (`text-decoration` with `underline`);
+- bold text (`font-weight` of `bold`, `bolder`, or 600 and heavier) or italic
+  text (`font-style` of `italic` or `oblique`), which WCAG failure F73 names as
+  cues that do not depend on colour;
 - a bottom border (`border-bottom` or `border-block-end`, not `none` or `0`);
 - a `box-shadow`;
 - a `background-image`, or a `background` with `url()` or a gradient.

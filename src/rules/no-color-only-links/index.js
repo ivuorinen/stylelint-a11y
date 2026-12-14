@@ -35,9 +35,19 @@ const isTextDecoration = property('text-decoration', 'text-decoration-line');
 
 const drawsBorder = (value) => !words(value).includes('none') && toPx(value) !== 0;
 
-/** Each property that can mark a link apart from colour, with the values that do. */
+/** Semibold (600) and heavier read as bold; an unknown weight such as `var()` does not. */
+const isBold = (value) => value === 'bold' || value === 'bolder' || Number(value) >= 600;
+
+const isItalic = (value) => words(value).some((word) => word === 'italic' || word === 'oblique');
+
+/**
+ * Each property that can mark a link apart from colour, with the values that do. WCAG failure
+ * F73 names underline, bold and italic: "the boldness is not color dependent".
+ */
 const CUES = [
   [isTextDecoration, (value) => words(value).includes('underline')],
+  [property('font-weight'), isBold],
+  [property('font-style'), isItalic],
   [property('border-bottom'), drawsBorder],
   [property('border-block-end'), drawsBorder],
   [property('box-shadow'), (value) => value !== 'none'],
