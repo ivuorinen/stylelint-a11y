@@ -3,6 +3,7 @@ import contentPropertyNoStaticValue from './content-property-no-static-value/ind
 import fixedBarHasScrollPadding from './fixed-bar-has-scroll-padding/index.js';
 import focusRingContrastIsSufficient from './focus-ring-contrast-is-sufficient/index.js';
 import fontSizeIsReadable from './font-size-is-readable/index.js';
+import generatedContentHasAltText from './generated-content-has-alt-text/index.js';
 import lineHeightIsVerticalRhythmed from './line-height-is-vertical-rhythmed/index.js';
 import mediaPrefersColorScheme from './media-prefers-color-scheme/index.js';
 import mediaPrefersContrast from './media-prefers-contrast/index.js';
@@ -65,6 +66,12 @@ export default {
     fixable: false,
   },
   'font-size-is-readable': { rule: fontSizeIsReadable, criteria: [], fixable: true },
+  'generated-content-has-alt-text': {
+    rule: generatedContentHasAltText,
+    criteria: ['1.1.1'],
+    check: 'heuristic',
+    fixable: false,
+  },
   'line-height-is-vertical-rhythmed': {
     rule: lineHeightIsVerticalRhythmed,
     criteria: [],

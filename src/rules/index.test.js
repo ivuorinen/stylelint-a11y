@@ -10,6 +10,7 @@ describe('rules registry', () => {
         'fixed-bar-has-scroll-padding',
         'focus-ring-contrast-is-sufficient',
         'font-size-is-readable',
+        'generated-content-has-alt-text',
         'line-height-is-vertical-rhythmed',
         'media-prefers-color-scheme',
         'media-prefers-contrast',

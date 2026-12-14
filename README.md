@@ -41,6 +41,7 @@ Each rule links to its documentation, with examples and options.
 | [fixed-bar-has-scroll-padding](src/rules/fixed-bar-has-scroll-padding/README.md) | 2.4.11 (AA) | AA, AAA | warning | no |
 | [focus-ring-contrast-is-sufficient](src/rules/focus-ring-contrast-is-sufficient/README.md) | 1.4.11 (AA) | AA, AAA | warning | no |
 | [font-size-is-readable](src/rules/font-size-is-readable/README.md) | — | best practice | — | yes |
+| [generated-content-has-alt-text](src/rules/generated-content-has-alt-text/README.md) | 1.1.1 (A) | AA, AAA | warning | no |
 | [line-height-is-vertical-rhythmed](src/rules/line-height-is-vertical-rhythmed/README.md) | — | best practice | — | yes |
 | [media-prefers-color-scheme](src/rules/media-prefers-color-scheme/README.md) | — | best practice | — | no |
 | [media-prefers-contrast](src/rules/media-prefers-contrast/README.md) | — | best practice | — | no |
@@ -128,7 +129,7 @@ the running page. A clean run is not a WCAG conformance claim.
 
 <!-- coverage:start -->
 
-- Level A: 5 checked, 2 not yet checked, 24 not checkable from CSS
+- Level A: 6 checked, 1 not yet checked, 24 not checkable from CSS
 - Level AA: 9 checked, 1 not yet checked, 14 not checkable from CSS
 - Level AAA: 3 checked, 6 not yet checked, 22 not checkable from CSS
 
@@ -136,7 +137,7 @@ the running page. A clean run is not a WCAG conformance claim.
 
 | SC | Title | Status | Details |
 | --- | --- | --- | --- |
-| 1.1.1 | Non-text Content | Not yet checked | generated `content` that is an icon glyph or image without alternative text |
+| 1.1.1 | Non-text Content | Checked | `a11y/generated-content-has-alt-text` (warning): generated `content` that is an icon glyph or image without alternative text |
 | 1.2.1 | Audio-only and Video-only (Prerecorded) | Not checkable from CSS | Audio and video content is not expressed in CSS. |
 | 1.2.2 | Captions (Prerecorded) | Not checkable from CSS | Audio and video content is not expressed in CSS. |
 | 1.2.3 | Audio Description or Media Alternative (Prerecorded) | Not checkable from CSS | Audio and video content is not expressed in CSS. |

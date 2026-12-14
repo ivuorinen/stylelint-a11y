@@ -9,6 +9,7 @@ const AA = [
   'animation-duration-reasonable',
   'fixed-bar-has-scroll-padding',
   'focus-ring-contrast-is-sufficient',
+  'generated-content-has-alt-text',
   'no-clipped-text',
   'no-flashing-animation',
   'no-orientation-lock',

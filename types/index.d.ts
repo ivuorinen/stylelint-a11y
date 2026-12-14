@@ -11,6 +11,7 @@ export type A11yRuleName =
   | 'a11y/fixed-bar-has-scroll-padding'
   | 'a11y/focus-ring-contrast-is-sufficient'
   | 'a11y/font-size-is-readable'
+  | 'a11y/generated-content-has-alt-text'
   | 'a11y/line-height-is-vertical-rhythmed'
   | 'a11y/media-prefers-color-scheme'
   | 'a11y/media-prefers-contrast'
