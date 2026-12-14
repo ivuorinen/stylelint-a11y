@@ -13,6 +13,7 @@ describe('rules registry', () => {
         'media-prefers-color-scheme',
         'media-prefers-contrast',
         'media-prefers-reduced-motion',
+        'no-clipped-text',
         'no-display-none',
         'no-flashing-animation',
         'no-important-on-focus',

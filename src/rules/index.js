@@ -6,6 +6,7 @@ import lineHeightIsVerticalRhythmed from './line-height-is-vertical-rhythmed/ind
 import mediaPrefersColorScheme from './media-prefers-color-scheme/index.js';
 import mediaPrefersContrast from './media-prefers-contrast/index.js';
 import mediaPrefersReducedMotion from './media-prefers-reduced-motion/index.js';
+import noClippedText from './no-clipped-text/index.js';
 import noDisplayNone from './no-display-none/index.js';
 import noFlashingAnimation from './no-flashing-animation/index.js';
 import noImportantOnFocus from './no-important-on-focus/index.js';
@@ -66,6 +67,12 @@ export default {
     criteria: ['2.3.3'],
     check: 'heuristic',
     fixable: true,
+  },
+  'no-clipped-text': {
+    rule: noClippedText,
+    criteria: ['1.4.12'],
+    check: 'heuristic',
+    fixable: false,
   },
   'no-display-none': { rule: noDisplayNone, criteria: [], fixable: false },
   'no-flashing-animation': {

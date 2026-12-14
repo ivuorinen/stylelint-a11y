@@ -44,6 +44,7 @@ Each rule links to its documentation, with examples and options.
 | [media-prefers-color-scheme](src/rules/media-prefers-color-scheme/README.md) | — | best practice | — | no |
 | [media-prefers-contrast](src/rules/media-prefers-contrast/README.md) | — | best practice | — | no |
 | [media-prefers-reduced-motion](src/rules/media-prefers-reduced-motion/README.md) | 2.3.3 (AAA) | AAA | warning | yes |
+| [no-clipped-text](src/rules/no-clipped-text/README.md) | 1.4.12 (AA) | AA, AAA | warning | no |
 | [no-display-none](src/rules/no-display-none/README.md) | — | best practice | — | no |
 | [no-flashing-animation](src/rules/no-flashing-animation/README.md) | 2.3.1 (A) | AA, AAA | warning | no |
 | [no-important-on-focus](src/rules/no-important-on-focus/README.md) | — | best practice | — | yes |
@@ -124,7 +125,7 @@ the running page. A clean run is not a WCAG conformance claim.
 <!-- coverage:start -->
 
 - Level A: 3 checked, 4 not yet checked, 24 not checkable from CSS
-- Level AA: 5 checked, 5 not yet checked, 14 not checkable from CSS
+- Level AA: 6 checked, 4 not yet checked, 14 not checkable from CSS
 - Level AAA: 3 checked, 6 not yet checked, 22 not checkable from CSS
 
 ### Level A
@@ -176,7 +177,7 @@ the running page. A clean run is not a WCAG conformance claim.
 | 1.4.5 | Images of Text | Not yet checked | CSS image replacement (off-screen text with a background image) |
 | 1.4.10 | Reflow | Checked | `a11y/no-wide-fixed-width` (warning): fixed widths that force horizontal scrolling |
 | 1.4.11 | Non-text Contrast | Checked | `a11y/focus-ring-contrast-is-sufficient` (warning): focus rings against the background colour their own rule sets |
-| 1.4.12 | Text Spacing | Not yet checked | fixed heights with `overflow: hidden` on text |
+| 1.4.12 | Text Spacing | Checked | `a11y/no-clipped-text` (warning): fixed heights with `overflow: hidden` on text |
 | 1.4.13 | Content on Hover or Focus | Not checkable from CSS | Depends on scripting, timing or interaction handling. |
 | 2.4.5 | Multiple Ways | Not checkable from CSS | Depends on wording, language or how pages are organised. |
 | 2.4.6 | Headings and Labels | Not checkable from CSS | Depends on wording, language or how pages are organised. |

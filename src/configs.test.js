@@ -8,6 +8,7 @@ import { buildConfig, ruleSetting } from './configs.js';
 const AA = [
   'animation-duration-reasonable',
   'focus-ring-contrast-is-sufficient',
+  'no-clipped-text',
   'no-flashing-animation',
   'no-outline-none',
   'no-viewport-font-size',
