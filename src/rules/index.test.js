@@ -7,6 +7,7 @@ describe('rules registry', () => {
       [
         'animation-duration-reasonable',
         'content-property-no-static-value',
+        'focus-ring-contrast-is-sufficient',
         'font-size-is-readable',
         'line-height-is-vertical-rhythmed',
         'media-prefers-color-scheme',

@@ -38,6 +38,7 @@ Each rule links to its documentation, with examples and options.
 | --- | --- | --- | --- | --- |
 | [animation-duration-reasonable](src/rules/animation-duration-reasonable/README.md) | 2.2.2 (A) | AA, AAA | warning | yes |
 | [content-property-no-static-value](src/rules/content-property-no-static-value/README.md) | — | best practice | — | no |
+| [focus-ring-contrast-is-sufficient](src/rules/focus-ring-contrast-is-sufficient/README.md) | 1.4.11 (AA) | AA, AAA | warning | no |
 | [font-size-is-readable](src/rules/font-size-is-readable/README.md) | — | best practice | — | yes |
 | [line-height-is-vertical-rhythmed](src/rules/line-height-is-vertical-rhythmed/README.md) | — | best practice | — | yes |
 | [media-prefers-color-scheme](src/rules/media-prefers-color-scheme/README.md) | — | best practice | — | no |
@@ -121,7 +122,7 @@ the running page. A clean run is not a WCAG conformance claim.
 <!-- coverage:start -->
 
 - Level A: 2 checked, 5 not yet checked, 24 not checkable from CSS
-- Level AA: 3 checked, 7 not yet checked, 14 not checkable from CSS
+- Level AA: 4 checked, 6 not yet checked, 14 not checkable from CSS
 - Level AAA: 3 checked, 6 not yet checked, 22 not checkable from CSS
 
 ### Level A
@@ -172,7 +173,7 @@ the running page. A clean run is not a WCAG conformance claim.
 | 1.4.4 | Resize Text | Checked | `a11y/no-viewport-font-size` (error): font sizes written only in viewport units |
 | 1.4.5 | Images of Text | Not yet checked | CSS image replacement (off-screen text with a background image) |
 | 1.4.10 | Reflow | Not yet checked | fixed widths that force horizontal scrolling |
-| 1.4.11 | Non-text Contrast | Not yet checked | literal focus-indicator and border colours |
+| 1.4.11 | Non-text Contrast | Checked | `a11y/focus-ring-contrast-is-sufficient` (warning): focus rings against the background colour their own rule sets |
 | 1.4.12 | Text Spacing | Not yet checked | fixed heights with `overflow: hidden` on text |
 | 1.4.13 | Content on Hover or Focus | Not checkable from CSS | Depends on scripting, timing or interaction handling. |
 | 2.4.5 | Multiple Ways | Not checkable from CSS | Depends on wording, language or how pages are organised. |

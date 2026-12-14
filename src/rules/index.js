@@ -1,5 +1,6 @@
 import animationDurationReasonable from './animation-duration-reasonable/index.js';
 import contentPropertyNoStaticValue from './content-property-no-static-value/index.js';
+import focusRingContrastIsSufficient from './focus-ring-contrast-is-sufficient/index.js';
 import fontSizeIsReadable from './font-size-is-readable/index.js';
 import lineHeightIsVerticalRhythmed from './line-height-is-vertical-rhythmed/index.js';
 import mediaPrefersColorScheme from './media-prefers-color-scheme/index.js';
@@ -42,6 +43,12 @@ export default {
   'content-property-no-static-value': {
     rule: contentPropertyNoStaticValue,
     criteria: [],
+    fixable: false,
+  },
+  'focus-ring-contrast-is-sufficient': {
+    rule: focusRingContrastIsSufficient,
+    criteria: ['1.4.11'],
+    check: 'heuristic',
     fixable: false,
   },
   'font-size-is-readable': { rule: fontSizeIsReadable, criteria: [], fixable: true },

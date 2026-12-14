@@ -127,7 +127,7 @@ export const CRITERIA = [
     id: '1.4.11',
     title: 'Non-text Contrast',
     level: 'AA',
-    css: 'literal focus-indicator and border colours',
+    css: 'focus rings against the background colour their own rule sets',
   },
   {
     id: '1.4.12',

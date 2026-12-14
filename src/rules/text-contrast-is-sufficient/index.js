@@ -2,7 +2,13 @@ import stylelint from 'stylelint';
 const { utils } = stylelint;
 import isStandardSyntaxRule from 'stylelint/lib/utils/isStandardSyntaxRule.mjs';
 import valueParser from 'postcss-value-parser';
-import { blend, contrastRatio, formatRatio, parseColor } from '../../utils/colors.js';
+import {
+  blend,
+  contrastRatio,
+  formatRatio,
+  opaqueBackground,
+  parseColor,
+} from '../../utils/colors.js';
 import {
   declarationContexts,
   effectiveDeclaration,
@@ -118,16 +124,11 @@ function judge(context) {
   }
 
   const color = effectiveDeclaration(context, (name) => name === 'color');
-  const background = effectiveDeclaration(
-    context,
-    (name) => name === 'background-color' || name === 'background'
-  );
   const text = color && parseColor(color.value);
-  const behind = background && parseColor(background.value);
+  const behind = opaqueBackground(context);
 
-  // A translucent background shows something the rule cannot see; invisible text has no
-  // contrast to judge.
-  if (!text || !behind || behind.a < 1 || text.a === 0) return null;
+  // Invisible text has no contrast to judge.
+  if (!text || !behind || text.a === 0) return null;
 
   const ratio = contrastRatio(text.a < 1 ? blend(text, behind) : text, behind);
   const required = requiredRatio(context);

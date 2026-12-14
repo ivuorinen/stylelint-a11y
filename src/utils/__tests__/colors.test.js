@@ -1,7 +1,45 @@
-import { blend, contrastRatio, formatRatio, parseColor, relativeLuminance } from '../colors.js';
+import {
+  blend,
+  contrastRatio,
+  formatRatio,
+  opaqueBackground,
+  parseColor,
+  relativeLuminance,
+} from '../colors.js';
 
 const WHITE = { r: 255, g: 255, b: 255, a: 1 };
 const BLACK = { r: 0, g: 0, b: 0, a: 1 };
+
+/** A declaration context from `[prop, value]` pairs, as PostCSS would hold it. */
+const context = (...pairs) => ({
+  nodes: pairs.map(([prop, value]) => ({ type: 'decl', prop, value })),
+});
+
+describe('opaqueBackground', () => {
+  it.each([
+    [[['background-color', '#fff']]],
+    [[['BACKGROUND', 'white']]],
+    [
+      [
+        ['background', '#000'],
+        ['background-color', '#fff'],
+      ],
+    ],
+  ])('reads %j as white', (pairs) => expect(opaqueBackground(context(...pairs))).toEqual(WHITE));
+
+  it.each([
+    [[]],
+    [[['background', '#fff url(x.png)']]],
+    [[['background-color', 'rgb(255 255 255 / 50%)']]],
+    [[['background-color', 'var(--bg)']]],
+    [
+      [
+        ['background-color', '#fff'],
+        ['background', 'linear-gradient(#fff, #000)'],
+      ],
+    ],
+  ])('is null for %j', (pairs) => expect(opaqueBackground(context(...pairs))).toBeNull());
+});
 
 describe('parseColor', () => {
   it.each([

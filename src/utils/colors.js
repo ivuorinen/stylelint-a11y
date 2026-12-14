@@ -5,6 +5,7 @@ import lchPlugin from 'colord/plugins/lch';
 import namesPlugin from 'colord/plugins/names';
 import oklabPlugin from 'colord/plugins/oklab';
 import oklchPlugin from 'colord/plugins/oklch';
+import { effectiveDeclaration } from './declarations.js';
 
 // colord reads the colour formats the rules judge: hex, named, rgb(), hsl() and, through these
 // plugins, hwb(), lab(), lch(), oklab() and oklch(). It cannot read currentColor, var(),
@@ -21,6 +22,22 @@ export function parseColor(value) {
   const color = colord(value.trim());
 
   return color.isValid() ? { ...color.rgba } : null;
+}
+
+/**
+ * The solid background colour a declaration context sets: its effective `background-color`
+ * or `background`, when the whole value is one opaque colour. A shorthand that also carries
+ * an image or gradient, and a translucent colour, show something the rule cannot see.
+ * @returns {{ r: number, g: number, b: number, a: number } | null}
+ */
+export function opaqueBackground(context) {
+  const background = effectiveDeclaration(
+    context,
+    (name) => name === 'background-color' || name === 'background'
+  );
+  const color = background && parseColor(background.value);
+
+  return color && color.a === 1 ? color : null;
 }
 
 // colord's own `luminance()` and `contrast()` round to two decimals, which can flip a verdict
