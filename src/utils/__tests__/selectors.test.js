@@ -1,4 +1,4 @@
-import { isCertainFocusSelector } from '../selectors.js';
+import { isCertainFocusSelector, selectorSubjects } from '../selectors.js';
 
 describe('isCertainFocusSelector', () => {
   it.each([
@@ -52,4 +52,48 @@ describe('isCertainFocusSelector', () => {
   ])('%s -> %s', (selector, expected) => {
     expect(isCertainFocusSelector(selector)).toBe(expected);
   });
+});
+
+describe('selectorSubjects', () => {
+  it('reads the subject and its ancestors', () =>
+    expect(selectorSubjects('div > p a:hover')).toEqual([
+      {
+        type: 'a',
+        classes: [],
+        ids: [],
+        attributes: [],
+        pseudoClasses: [':hover'],
+        pseudoElement: false,
+        ancestorTypes: ['div', 'p'],
+      },
+    ]));
+  it('returns one subject per selector', () =>
+    expect(selectorSubjects('button, [role="button"]').map((s) => [s.type, s.attributes])).toEqual([
+      ['button', []],
+      [null, [{ name: 'role', value: 'button' }]],
+    ]));
+  it('flags pseudo-elements', () =>
+    expect(selectorSubjects('a::before')[0].pseudoElement).toBe(true));
+  it('flags legacy single-colon pseudo-elements', () =>
+    expect(selectorSubjects('a:before')[0]).toMatchObject({
+      pseudoElement: true,
+      pseudoClasses: [],
+    }));
+  it('reads :root as a pseudo-class', () =>
+    expect(selectorSubjects(':root')[0]).toMatchObject({ type: null, pseudoClasses: [':root'] }));
+  it('lowercases types and keeps classes', () =>
+    expect(selectorSubjects('H1.Logo')[0]).toMatchObject({ type: 'h1', classes: ['logo'] }));
+  it('reads ids and valueless attributes', () =>
+    expect(selectorSubjects('#Main[disabled]')[0]).toMatchObject({
+      ids: ['main'],
+      attributes: [{ name: 'disabled', value: null }],
+    }));
+  it('does not read functional pseudo-class arguments', () =>
+    expect(selectorSubjects('a:not(.x)')[0]).toMatchObject({
+      classes: [],
+      pseudoClasses: [':not'],
+    }));
+  it('keeps only type selectors as ancestors and reads * as no type', () =>
+    expect(selectorSubjects('.nav li *')[0]).toMatchObject({ type: null, ancestorTypes: ['li'] }));
+  it('returns [] for an unparseable selector', () => expect(selectorSubjects('a[')).toEqual([]));
 });

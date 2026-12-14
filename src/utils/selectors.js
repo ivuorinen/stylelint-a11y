@@ -28,6 +28,71 @@ export function someSelectorNode(selector, predicate) {
   return found;
 }
 
+/** Pseudo-elements CSS 2 wrote with a single colon. */
+const LEGACY_PSEUDO_ELEMENTS = new Set([':before', ':after', ':first-line', ':first-letter']);
+
+/** Reads the last compound of one parsed selector, and the type selectors before it. */
+function readSubject(selector) {
+  const subject = {
+    type: null,
+    classes: [],
+    ids: [],
+    attributes: [],
+    pseudoClasses: [],
+    pseudoElement: false,
+    ancestorTypes: [],
+  };
+  let compound = [];
+
+  for (const node of selector.nodes) {
+    if (node.type !== 'combinator') {
+      compound.push(node);
+      continue;
+    }
+
+    for (const part of compound) {
+      if (part.type === 'tag') subject.ancestorTypes.push(part.value.toLowerCase());
+    }
+    compound = [];
+  }
+
+  for (const node of compound) {
+    const value = node.value?.toLowerCase() ?? null;
+
+    if (node.type === 'tag') subject.type = value;
+    else if (node.type === 'class') subject.classes.push(value);
+    else if (node.type === 'id') subject.ids.push(value);
+    else if (node.type === 'attribute') {
+      subject.attributes.push({ name: node.attribute.toLowerCase(), value });
+    } else if (node.type === 'pseudo') {
+      if (value.startsWith('::') || LEGACY_PSEUDO_ELEMENTS.has(value)) subject.pseudoElement = true;
+      else subject.pseudoClasses.push(value);
+    }
+  }
+
+  return subject;
+}
+
+/**
+ * The subject — the last compound — of each selector in `selector`, lowercased, with attribute
+ * values unquoted. Functional pseudo-classes appear by name only (`a:not(.x)` gives `:not` and
+ * no class): their arguments do not describe the element. `[]` when the selector cannot be
+ * parsed.
+ * @param {string} selector
+ * @returns {{ type: string | null, classes: string[], ids: string[],
+ *   attributes: { name: string, value: string | null }[], pseudoClasses: string[],
+ *   pseudoElement: boolean, ancestorTypes: string[] }[]}
+ */
+export function selectorSubjects(selector) {
+  const subjects = [];
+
+  withParsedSelector(selector, (node) => {
+    if (node.type === 'selector' && node.parent.type === 'root') subjects.push(readSubject(node));
+  });
+
+  return subjects;
+}
+
 /**
  * True when `node` is the subject of its selector rather than an argument to a
  * functional pseudo-class.
@@ -68,9 +133,6 @@ export const toFocusSelector = (selector) =>
   });
 
 const FOCUS = new Set([':focus', ':focus-visible']);
-
-/** Pseudo-elements CSS 2 wrote with a single colon. */
-const LEGACY_PSEUDO_ELEMENTS = new Set([':before', ':after', ':first-line', ':first-letter']);
 
 /**
  * States in which a hidden ring leaves keyboard focus visible or impossible:
