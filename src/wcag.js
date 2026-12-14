@@ -90,7 +90,7 @@ export const CRITERIA = [
     id: '1.4.4',
     title: 'Resize Text',
     level: 'AA',
-    css: 'viewport-only font sizes and `text-size-adjust: none`',
+    css: 'font sizes written only in viewport units',
   },
   {
     id: '1.4.5',

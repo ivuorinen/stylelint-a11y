@@ -8,6 +8,7 @@ import { buildConfig, ruleSetting } from './configs.js';
 const AA = [
   'animation-duration-reasonable',
   'no-outline-none',
+  'no-viewport-font-size',
   'selector-pseudo-class-focus',
   'text-contrast-is-sufficient',
 ].map((name) => `a11y/${name}`);

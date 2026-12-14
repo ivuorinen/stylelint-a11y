@@ -12,6 +12,7 @@ import noObsoleteElement from './no-obsolete-element/index.js';
 import noOutlineNone from './no-outline-none/index.js';
 import noSpreadText from './no-spread-text/index.js';
 import noTextAlignJustify from './no-text-align-justify/index.js';
+import noViewportFontSize from './no-viewport-font-size/index.js';
 import selectorPseudoClassFocus from './selector-pseudo-class-focus/index.js';
 import textContrastIsSufficient from './text-contrast-is-sufficient/index.js';
 import textSpacingIsReadable from './text-spacing-is-readable/index.js';
@@ -79,6 +80,12 @@ export default {
     criteria: ['1.4.8'],
     check: 'heuristic',
     fixable: true,
+  },
+  'no-viewport-font-size': {
+    rule: noViewportFontSize,
+    criteria: ['1.4.4'],
+    check: 'certain',
+    fixable: false,
   },
   'selector-pseudo-class-focus': {
     rule: selectorPseudoClassFocus,

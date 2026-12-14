@@ -50,6 +50,7 @@ Each rule links to its documentation, with examples and options.
 | [no-outline-none](src/rules/no-outline-none/README.md) | 2.4.7 (AA) | AA, AAA | error | yes |
 | [no-spread-text](src/rules/no-spread-text/README.md) | 1.4.8 (AAA) | AAA | warning | yes |
 | [no-text-align-justify](src/rules/no-text-align-justify/README.md) | 1.4.8 (AAA) | AAA | warning | yes |
+| [no-viewport-font-size](src/rules/no-viewport-font-size/README.md) | 1.4.4 (AA) | AA, AAA | error | no |
 | [selector-pseudo-class-focus](src/rules/selector-pseudo-class-focus/README.md) | 2.1.1 (A), 2.1.3 (AAA) | AA, AAA | warning | yes |
 | [text-contrast-is-sufficient](src/rules/text-contrast-is-sufficient/README.md) | 1.4.3 (AA) | AA, AAA | error | no |
 | [text-spacing-is-readable](src/rules/text-spacing-is-readable/README.md) | — | best practice | — | yes |
@@ -120,7 +121,7 @@ the running page. A clean run is not a WCAG conformance claim.
 <!-- coverage:start -->
 
 - Level A: 2 checked, 5 not yet checked, 24 not checkable from CSS
-- Level AA: 2 checked, 8 not yet checked, 14 not checkable from CSS
+- Level AA: 3 checked, 7 not yet checked, 14 not checkable from CSS
 - Level AAA: 3 checked, 6 not yet checked, 22 not checkable from CSS
 
 ### Level A
@@ -168,7 +169,7 @@ the running page. A clean run is not a WCAG conformance claim.
 | 1.3.4 | Orientation | Not yet checked | orientation media queries that hide or rotate the page |
 | 1.3.5 | Identify Input Purpose | Not checkable from CSS | Depends on HTML elements, attributes or text alternatives. |
 | 1.4.3 | Contrast (Minimum) | Checked | `a11y/text-contrast-is-sufficient` (error): literal `color` and `background-color` pairs in one rule: 3:1, or 4.5:1 when the rule sets a font size below large |
-| 1.4.4 | Resize Text | Not yet checked | viewport-only font sizes and `text-size-adjust: none` |
+| 1.4.4 | Resize Text | Checked | `a11y/no-viewport-font-size` (error): font sizes written only in viewport units |
 | 1.4.5 | Images of Text | Not yet checked | CSS image replacement (off-screen text with a background image) |
 | 1.4.10 | Reflow | Not yet checked | fixed widths that force horizontal scrolling |
 | 1.4.11 | Non-text Contrast | Not yet checked | literal focus-indicator and border colours |
