@@ -10,6 +10,7 @@ const AA = [
   'focus-ring-contrast-is-sufficient',
   'no-clipped-text',
   'no-flashing-animation',
+  'no-orientation-lock',
   'no-outline-none',
   'no-viewport-font-size',
   'no-visual-reordering',

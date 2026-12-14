@@ -19,6 +19,7 @@ describe('rules registry', () => {
         'no-important-on-focus',
         'no-obsolete-attribute',
         'no-obsolete-element',
+        'no-orientation-lock',
         'no-outline-none',
         'no-spread-text',
         'no-text-align-justify',

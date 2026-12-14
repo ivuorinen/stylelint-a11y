@@ -20,6 +20,7 @@ export type A11yRuleName =
   | 'a11y/no-important-on-focus'
   | 'a11y/no-obsolete-attribute'
   | 'a11y/no-obsolete-element'
+  | 'a11y/no-orientation-lock'
   | 'a11y/no-outline-none'
   | 'a11y/no-spread-text'
   | 'a11y/no-text-align-justify'

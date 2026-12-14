@@ -12,6 +12,7 @@ import noFlashingAnimation from './no-flashing-animation/index.js';
 import noImportantOnFocus from './no-important-on-focus/index.js';
 import noObsoleteAttribute from './no-obsolete-attribute/index.js';
 import noObsoleteElement from './no-obsolete-element/index.js';
+import noOrientationLock from './no-orientation-lock/index.js';
 import noOutlineNone from './no-outline-none/index.js';
 import noSpreadText from './no-spread-text/index.js';
 import noTextAlignJustify from './no-text-align-justify/index.js';
@@ -86,6 +87,12 @@ export default {
   'no-important-on-focus': { rule: noImportantOnFocus, criteria: [], fixable: true },
   'no-obsolete-attribute': { rule: noObsoleteAttribute, criteria: [], fixable: false },
   'no-obsolete-element': { rule: noObsoleteElement, criteria: [], fixable: false },
+  'no-orientation-lock': {
+    rule: noOrientationLock,
+    criteria: ['1.3.4'],
+    check: 'heuristic',
+    fixable: false,
+  },
   'no-outline-none': {
     rule: noOutlineNone,
     criteria: ['2.4.7'],

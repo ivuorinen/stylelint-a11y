@@ -50,6 +50,7 @@ Each rule links to its documentation, with examples and options.
 | [no-important-on-focus](src/rules/no-important-on-focus/README.md) | — | best practice | — | yes |
 | [no-obsolete-attribute](src/rules/no-obsolete-attribute/README.md) | — | best practice | — | no |
 | [no-obsolete-element](src/rules/no-obsolete-element/README.md) | — | best practice | — | no |
+| [no-orientation-lock](src/rules/no-orientation-lock/README.md) | 1.3.4 (AA) | AA, AAA | warning | no |
 | [no-outline-none](src/rules/no-outline-none/README.md) | 2.4.7 (AA) | AA, AAA | error | yes |
 | [no-spread-text](src/rules/no-spread-text/README.md) | 1.4.8 (AAA) | AAA | warning | yes |
 | [no-text-align-justify](src/rules/no-text-align-justify/README.md) | 1.4.8 (AAA) | AAA | warning | yes |
@@ -127,7 +128,7 @@ the running page. A clean run is not a WCAG conformance claim.
 <!-- coverage:start -->
 
 - Level A: 5 checked, 2 not yet checked, 24 not checkable from CSS
-- Level AA: 7 checked, 3 not yet checked, 14 not checkable from CSS
+- Level AA: 8 checked, 2 not yet checked, 14 not checkable from CSS
 - Level AAA: 3 checked, 6 not yet checked, 22 not checkable from CSS
 
 ### Level A
@@ -172,7 +173,7 @@ the running page. A clean run is not a WCAG conformance claim.
 | --- | --- | --- | --- |
 | 1.2.4 | Captions (Live) | Not checkable from CSS | Audio and video content is not expressed in CSS. |
 | 1.2.5 | Audio Description (Prerecorded) | Not checkable from CSS | Audio and video content is not expressed in CSS. |
-| 1.3.4 | Orientation | Not yet checked | orientation media queries that hide or rotate the page |
+| 1.3.4 | Orientation | Checked | `a11y/no-orientation-lock` (warning): orientation media queries that hide or rotate the page |
 | 1.3.5 | Identify Input Purpose | Not checkable from CSS | Depends on HTML elements, attributes or text alternatives. |
 | 1.4.3 | Contrast (Minimum) | Checked | `a11y/text-contrast-is-sufficient` (error): literal `color` and `background-color` pairs in one rule: 3:1, or 4.5:1 when the rule sets a font size below large |
 | 1.4.4 | Resize Text | Checked | `a11y/no-viewport-font-size` (error): font sizes written only in viewport units |
