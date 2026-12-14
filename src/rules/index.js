@@ -7,6 +7,7 @@ import mediaPrefersColorScheme from './media-prefers-color-scheme/index.js';
 import mediaPrefersContrast from './media-prefers-contrast/index.js';
 import mediaPrefersReducedMotion from './media-prefers-reduced-motion/index.js';
 import noDisplayNone from './no-display-none/index.js';
+import noFlashingAnimation from './no-flashing-animation/index.js';
 import noImportantOnFocus from './no-important-on-focus/index.js';
 import noObsoleteAttribute from './no-obsolete-attribute/index.js';
 import noObsoleteElement from './no-obsolete-element/index.js';
@@ -66,6 +67,12 @@ export default {
     fixable: true,
   },
   'no-display-none': { rule: noDisplayNone, criteria: [], fixable: false },
+  'no-flashing-animation': {
+    rule: noFlashingAnimation,
+    criteria: ['2.3.1'],
+    check: 'heuristic',
+    fixable: false,
+  },
   'no-important-on-focus': { rule: noImportantOnFocus, criteria: [], fixable: true },
   'no-obsolete-attribute': { rule: noObsoleteAttribute, criteria: [], fixable: false },
   'no-obsolete-element': { rule: noObsoleteElement, criteria: [], fixable: false },

@@ -14,6 +14,7 @@ describe('rules registry', () => {
         'media-prefers-contrast',
         'media-prefers-reduced-motion',
         'no-display-none',
+        'no-flashing-animation',
         'no-important-on-focus',
         'no-obsolete-attribute',
         'no-obsolete-element',

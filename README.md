@@ -45,6 +45,7 @@ Each rule links to its documentation, with examples and options.
 | [media-prefers-contrast](src/rules/media-prefers-contrast/README.md) | — | best practice | — | no |
 | [media-prefers-reduced-motion](src/rules/media-prefers-reduced-motion/README.md) | 2.3.3 (AAA) | AAA | warning | yes |
 | [no-display-none](src/rules/no-display-none/README.md) | — | best practice | — | no |
+| [no-flashing-animation](src/rules/no-flashing-animation/README.md) | 2.3.1 (A) | AA, AAA | warning | no |
 | [no-important-on-focus](src/rules/no-important-on-focus/README.md) | — | best practice | — | yes |
 | [no-obsolete-attribute](src/rules/no-obsolete-attribute/README.md) | — | best practice | — | no |
 | [no-obsolete-element](src/rules/no-obsolete-element/README.md) | — | best practice | — | no |
@@ -121,7 +122,7 @@ the running page. A clean run is not a WCAG conformance claim.
 
 <!-- coverage:start -->
 
-- Level A: 2 checked, 5 not yet checked, 24 not checkable from CSS
+- Level A: 3 checked, 4 not yet checked, 24 not checkable from CSS
 - Level AA: 4 checked, 6 not yet checked, 14 not checkable from CSS
 - Level AAA: 3 checked, 6 not yet checked, 22 not checkable from CSS
 
@@ -143,7 +144,7 @@ the running page. A clean run is not a WCAG conformance claim.
 | 2.1.4 | Character Key Shortcuts | Not checkable from CSS | Depends on scripting, timing or interaction handling. |
 | 2.2.1 | Timing Adjustable | Not checkable from CSS | Depends on scripting, timing or interaction handling. |
 | 2.2.2 | Pause, Stop, Hide | Checked | `a11y/animation-duration-reasonable` (warning): animations longer than 5 seconds; infinite iteration not yet |
-| 2.3.1 | Three Flashes or Below Threshold | Not yet checked | fast, endless animations of brightness or colour |
+| 2.3.1 | Three Flashes or Below Threshold | Checked | `a11y/no-flashing-animation` (warning): fast, endless animations of brightness or colour |
 | 2.4.1 | Bypass Blocks | Not checkable from CSS | Depends on HTML elements, attributes or text alternatives. |
 | 2.4.2 | Page Titled | Not checkable from CSS | Depends on HTML elements, attributes or text alternatives. |
 | 2.4.3 | Focus Order | Not yet checked | `order`, `*-reverse` directions and grid placement that reorder content |

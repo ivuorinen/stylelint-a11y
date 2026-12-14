@@ -15,6 +15,7 @@ export type A11yRuleName =
   | 'a11y/media-prefers-contrast'
   | 'a11y/media-prefers-reduced-motion'
   | 'a11y/no-display-none'
+  | 'a11y/no-flashing-animation'
   | 'a11y/no-important-on-focus'
   | 'a11y/no-obsolete-attribute'
   | 'a11y/no-obsolete-element'
