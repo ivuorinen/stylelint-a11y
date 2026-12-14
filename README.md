@@ -38,6 +38,7 @@ Each rule links to its documentation, with examples and options.
 | --- | --- | --- | --- | --- |
 | [animation-duration-reasonable](src/rules/animation-duration-reasonable/README.md) | 2.2.2 (A) | AA, AAA | warning | yes |
 | [content-property-no-static-value](src/rules/content-property-no-static-value/README.md) | — | best practice | — | no |
+| [fixed-bar-has-scroll-padding](src/rules/fixed-bar-has-scroll-padding/README.md) | 2.4.11 (AA) | AA, AAA | warning | no |
 | [focus-ring-contrast-is-sufficient](src/rules/focus-ring-contrast-is-sufficient/README.md) | 1.4.11 (AA) | AA, AAA | warning | no |
 | [font-size-is-readable](src/rules/font-size-is-readable/README.md) | — | best practice | — | yes |
 | [line-height-is-vertical-rhythmed](src/rules/line-height-is-vertical-rhythmed/README.md) | — | best practice | — | yes |
@@ -128,7 +129,7 @@ the running page. A clean run is not a WCAG conformance claim.
 <!-- coverage:start -->
 
 - Level A: 5 checked, 2 not yet checked, 24 not checkable from CSS
-- Level AA: 8 checked, 2 not yet checked, 14 not checkable from CSS
+- Level AA: 9 checked, 1 not yet checked, 14 not checkable from CSS
 - Level AAA: 3 checked, 6 not yet checked, 22 not checkable from CSS
 
 ### Level A
@@ -185,7 +186,7 @@ the running page. A clean run is not a WCAG conformance claim.
 | 2.4.5 | Multiple Ways | Not checkable from CSS | Depends on wording, language or how pages are organised. |
 | 2.4.6 | Headings and Labels | Not checkable from CSS | Depends on wording, language or how pages are organised. |
 | 2.4.7 | Focus Visible | Checked | `a11y/no-outline-none` (error): focus outline removed without a replacement |
-| 2.4.11 | Focus Not Obscured (Minimum) | Not yet checked | sticky or fixed bars without `scroll-padding` |
+| 2.4.11 | Focus Not Obscured (Minimum) | Checked | `a11y/fixed-bar-has-scroll-padding` (warning): fixed or sticky bars spanning the page without `scroll-padding` |
 | 2.5.7 | Dragging Movements | Not checkable from CSS | Depends on scripting, timing or interaction handling. |
 | 2.5.8 | Target Size (Minimum) | Checked | `a11y/target-size-is-sufficient` (warning): interactive selectors sized under 24px |
 | 3.1.2 | Language of Parts | Not checkable from CSS | Depends on HTML elements, attributes or text alternatives. |

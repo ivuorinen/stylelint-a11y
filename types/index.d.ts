@@ -8,6 +8,7 @@ import type { Plugin } from 'stylelint';
 export type A11yRuleName =
   | 'a11y/animation-duration-reasonable'
   | 'a11y/content-property-no-static-value'
+  | 'a11y/fixed-bar-has-scroll-padding'
   | 'a11y/focus-ring-contrast-is-sufficient'
   | 'a11y/font-size-is-readable'
   | 'a11y/line-height-is-vertical-rhythmed'

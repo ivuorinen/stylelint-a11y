@@ -1,5 +1,6 @@
 import animationDurationReasonable from './animation-duration-reasonable/index.js';
 import contentPropertyNoStaticValue from './content-property-no-static-value/index.js';
+import fixedBarHasScrollPadding from './fixed-bar-has-scroll-padding/index.js';
 import focusRingContrastIsSufficient from './focus-ring-contrast-is-sufficient/index.js';
 import fontSizeIsReadable from './font-size-is-readable/index.js';
 import lineHeightIsVerticalRhythmed from './line-height-is-vertical-rhythmed/index.js';
@@ -49,6 +50,12 @@ export default {
   'content-property-no-static-value': {
     rule: contentPropertyNoStaticValue,
     criteria: [],
+    fixable: false,
+  },
+  'fixed-bar-has-scroll-padding': {
+    rule: fixedBarHasScrollPadding,
+    criteria: ['2.4.11'],
+    check: 'heuristic',
     fixable: false,
   },
   'focus-ring-contrast-is-sufficient': {

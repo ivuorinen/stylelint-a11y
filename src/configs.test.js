@@ -7,6 +7,7 @@ import { buildConfig, ruleSetting } from './configs.js';
 
 const AA = [
   'animation-duration-reasonable',
+  'fixed-bar-has-scroll-padding',
   'focus-ring-contrast-is-sufficient',
   'no-clipped-text',
   'no-flashing-animation',

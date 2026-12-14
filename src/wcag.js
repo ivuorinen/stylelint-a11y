@@ -203,7 +203,7 @@ export const CRITERIA = [
     id: '2.4.11',
     title: 'Focus Not Obscured (Minimum)',
     level: 'AA',
-    css: 'sticky or fixed bars without `scroll-padding`',
+    css: 'fixed or sticky bars spanning the page without `scroll-padding`',
   },
   {
     id: '2.4.12',
