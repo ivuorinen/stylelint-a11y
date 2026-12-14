@@ -53,6 +53,7 @@ Each rule links to its documentation, with examples and options.
 | [no-spread-text](src/rules/no-spread-text/README.md) | 1.4.8 (AAA) | AAA | warning | yes |
 | [no-text-align-justify](src/rules/no-text-align-justify/README.md) | 1.4.8 (AAA) | AAA | warning | yes |
 | [no-viewport-font-size](src/rules/no-viewport-font-size/README.md) | 1.4.4 (AA) | AA, AAA | error | no |
+| [no-wide-fixed-width](src/rules/no-wide-fixed-width/README.md) | 1.4.10 (AA) | AA, AAA | warning | no |
 | [selector-pseudo-class-focus](src/rules/selector-pseudo-class-focus/README.md) | 2.1.1 (A), 2.1.3 (AAA) | AA, AAA | warning | yes |
 | [text-contrast-is-sufficient](src/rules/text-contrast-is-sufficient/README.md) | 1.4.3 (AA) | AA, AAA | error | no |
 | [text-spacing-is-readable](src/rules/text-spacing-is-readable/README.md) | — | best practice | — | yes |
@@ -123,7 +124,7 @@ the running page. A clean run is not a WCAG conformance claim.
 <!-- coverage:start -->
 
 - Level A: 3 checked, 4 not yet checked, 24 not checkable from CSS
-- Level AA: 4 checked, 6 not yet checked, 14 not checkable from CSS
+- Level AA: 5 checked, 5 not yet checked, 14 not checkable from CSS
 - Level AAA: 3 checked, 6 not yet checked, 22 not checkable from CSS
 
 ### Level A
@@ -173,7 +174,7 @@ the running page. A clean run is not a WCAG conformance claim.
 | 1.4.3 | Contrast (Minimum) | Checked | `a11y/text-contrast-is-sufficient` (error): literal `color` and `background-color` pairs in one rule: 3:1, or 4.5:1 when the rule sets a font size below large |
 | 1.4.4 | Resize Text | Checked | `a11y/no-viewport-font-size` (error): font sizes written only in viewport units |
 | 1.4.5 | Images of Text | Not yet checked | CSS image replacement (off-screen text with a background image) |
-| 1.4.10 | Reflow | Not yet checked | fixed widths that force horizontal scrolling |
+| 1.4.10 | Reflow | Checked | `a11y/no-wide-fixed-width` (warning): fixed widths that force horizontal scrolling |
 | 1.4.11 | Non-text Contrast | Checked | `a11y/focus-ring-contrast-is-sufficient` (warning): focus rings against the background colour their own rule sets |
 | 1.4.12 | Text Spacing | Not yet checked | fixed heights with `overflow: hidden` on text |
 | 1.4.13 | Content on Hover or Focus | Not checkable from CSS | Depends on scripting, timing or interaction handling. |

@@ -22,6 +22,7 @@ describe('rules registry', () => {
         'no-spread-text',
         'no-text-align-justify',
         'no-viewport-font-size',
+        'no-wide-fixed-width',
         'selector-pseudo-class-focus',
         'text-contrast-is-sufficient',
         'text-spacing-is-readable',

@@ -11,6 +11,7 @@ const AA = [
   'no-flashing-animation',
   'no-outline-none',
   'no-viewport-font-size',
+  'no-wide-fixed-width',
   'selector-pseudo-class-focus',
   'text-contrast-is-sufficient',
 ].map((name) => `a11y/${name}`);

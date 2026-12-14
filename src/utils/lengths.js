@@ -16,6 +16,16 @@ export const ROOT_FONT_SIZE_PX = 16;
  */
 export const formatNumber = (value) => String(Number(value.toFixed(4)));
 
+/** `vw`, `vh`, `vi`, `vb`, `vmin`, `vmax` and their small, large and dynamic forms. */
+export const VIEWPORT_UNITS = new Set(
+  ['vw', 'vh', 'vi', 'vb', 'vmin', 'vmax'].flatMap((unit) => [
+    unit,
+    `s${unit}`,
+    `l${unit}`,
+    `d${unit}`,
+  ])
+);
+
 // CSS px per unit as a fraction, applied multiply-first: `14pt` is `14 * 4 / 3`, exactly the
 // `56 / 3` px that WCAG's 14pt bold threshold is, where `14 * (4 / 3)` falls just short of it.
 const PX_PER_UNIT = new Map([

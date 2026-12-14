@@ -3,6 +3,7 @@ const { utils } = stylelint;
 import isStandardSyntaxRule from 'stylelint/lib/utils/isStandardSyntaxRule.mjs';
 import valueParser from 'postcss-value-parser';
 import { declarationContexts, effectiveDeclaration } from '../../utils/declarations.js';
+import { VIEWPORT_UNITS } from '../../utils/lengths.js';
 import { inPrintOnlyMedia } from '../../utils/media-queries.js';
 
 export const ruleName = 'a11y/no-viewport-font-size';
@@ -10,16 +11,6 @@ export const ruleName = 'a11y/no-viewport-font-size';
 export const messages = utils.ruleMessages(ruleName, {
   expected: (selector) => `Unexpected font size in viewport units only in ${selector}`,
 });
-
-/** `vw`, `vh`, `vi`, `vb`, `vmin`, `vmax` and their small, large and dynamic forms. */
-const VIEWPORT_UNITS = new Set(
-  ['vw', 'vh', 'vi', 'vb', 'vmin', 'vmax'].flatMap((unit) => [
-    unit,
-    `s${unit}`,
-    `l${unit}`,
-    `d${unit}`,
-  ])
-);
 
 /** Functions whose value the rule cannot know. */
 const UNRESOLVABLE = new Set(['var', 'env', 'attr']);
