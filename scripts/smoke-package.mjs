@@ -12,6 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import rules from '../src/rules/index.js';
 
 const root = process.cwd();
 const run = (cmd, args, cwd) =>
@@ -99,7 +100,14 @@ try {
   }
 
   check('consumer probe runs', out !== null, probeError);
-  check('bare-name import exposes every rule', out?.pluginCount === 16, `got ${out?.pluginCount}`);
+  // The registry is the list of rules; the published package must expose all of them.
+  const ruleCount = Object.keys(rules).length;
+
+  check(
+    'bare-name import exposes every rule',
+    out?.pluginCount === ruleCount,
+    `expected ${ruleCount}, got ${out?.pluginCount}`
+  );
   check(
     'extends "@ivuorinen/stylelint-a11y/recommended" resolves and reports',
     out?.extendedWarnings === 2,
