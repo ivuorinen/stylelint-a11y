@@ -21,6 +21,7 @@ export type A11yRuleName =
   | 'a11y/no-spread-text'
   | 'a11y/no-text-align-justify'
   | 'a11y/selector-pseudo-class-focus'
+  | 'a11y/text-contrast-is-sufficient'
   | 'a11y/text-spacing-is-readable';
 
 /** Secondary options accepted by `a11y/animation-duration-reasonable`. */

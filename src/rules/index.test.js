@@ -20,6 +20,7 @@ describe('rules registry', () => {
         'no-spread-text',
         'no-text-align-justify',
         'selector-pseudo-class-focus',
+        'text-contrast-is-sufficient',
         'text-spacing-is-readable',
       ].sort()
     );

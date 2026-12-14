@@ -5,9 +5,12 @@ import recommended from '../recommended.js';
 import plugins from './index.js';
 import { buildConfig, ruleSetting } from './configs.js';
 
-const AA = ['animation-duration-reasonable', 'no-outline-none', 'selector-pseudo-class-focus'].map(
-  (name) => `a11y/${name}`
-);
+const AA = [
+  'animation-duration-reasonable',
+  'no-outline-none',
+  'selector-pseudo-class-focus',
+  'text-contrast-is-sufficient',
+].map((name) => `a11y/${name}`);
 const AAA_EXTRA = ['media-prefers-reduced-motion', 'no-spread-text', 'no-text-align-justify'].map(
   (name) => `a11y/${name}`
 );

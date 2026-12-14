@@ -13,6 +13,7 @@ import noOutlineNone from './no-outline-none/index.js';
 import noSpreadText from './no-spread-text/index.js';
 import noTextAlignJustify from './no-text-align-justify/index.js';
 import selectorPseudoClassFocus from './selector-pseudo-class-focus/index.js';
+import textContrastIsSufficient from './text-contrast-is-sufficient/index.js';
 import textSpacingIsReadable from './text-spacing-is-readable/index.js';
 
 /**
@@ -84,6 +85,12 @@ export default {
     criteria: ['2.1.1', '2.1.3'],
     check: 'heuristic',
     fixable: true,
+  },
+  'text-contrast-is-sufficient': {
+    rule: textContrastIsSufficient,
+    criteria: ['1.4.3'],
+    check: 'certain',
+    fixable: false,
   },
   'text-spacing-is-readable': { rule: textSpacingIsReadable, criteria: [], fixable: true },
 };

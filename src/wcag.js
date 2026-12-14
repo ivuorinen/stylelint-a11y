@@ -84,7 +84,7 @@ export const CRITERIA = [
     id: '1.4.3',
     title: 'Contrast (Minimum)',
     level: 'AA',
-    css: 'literal `color` and `background-color` pairs in one rule, at 4.5:1',
+    css: 'literal `color` and `background-color` pairs in one rule: 3:1, or 4.5:1 when the rule sets a font size below large',
   },
   {
     id: '1.4.4',

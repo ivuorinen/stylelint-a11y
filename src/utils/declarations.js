@@ -1,3 +1,6 @@
+import valueParser from 'postcss-value-parser';
+import { toPx } from './lengths.js';
+
 /**
  * The declaration for a property that actually applies within a rule.
  *
@@ -81,3 +84,50 @@ export const effectiveValue = (node, prop) => {
 
   return declaration ? declaration.value : null;
 };
+
+const atMostOnePx = (text) => {
+  const px = toPx(text);
+
+  return px !== null && px <= 1;
+};
+
+/**
+ * The words passed to `name()` when `value` is exactly that one function, or `null`.
+ * Commas and spaces between the words are dropped.
+ */
+function functionWords(value, name) {
+  const [node, ...rest] = valueParser(value).nodes;
+
+  if (rest.length > 0 || node?.type !== 'function' || node.value.toLowerCase() !== name) {
+    return null;
+  }
+
+  return node.nodes.filter((child) => child.type === 'word').map((child) => child.value);
+}
+
+/**
+ * True when `context` uses one of the visually hidden patterns that keep text for screen
+ * readers only: `clip: rect()` with every edge at 1px or less, `clip-path: inset(50%)` or
+ * more, or a `width` and `height` (or their logical twins) both at 1px or less. Such text
+ * is never seen, so contrast and clipping do not apply to it.
+ */
+export function isVisuallyHidden(context) {
+  const clip = effectiveValue(context, 'clip');
+  const edges = clip === null ? null : functionWords(clip, 'rect');
+
+  if (edges?.length === 4 && edges.every(atMostOnePx)) return true;
+
+  const clipPath = effectiveValue(context, 'clip-path');
+  const inset = clipPath === null ? null : functionWords(clipPath, 'inset');
+  const amount = inset?.length === 1 ? valueParser.unit(inset[0]) : false;
+
+  if (amount && amount.unit === '%' && Number(amount.number) >= 50) return true;
+
+  const width = effectiveDeclaration(context, (name) => name === 'width' || name === 'inline-size');
+  const height = effectiveDeclaration(
+    context,
+    (name) => name === 'height' || name === 'block-size'
+  );
+
+  return Boolean(width && height && atMostOnePx(width.value) && atMostOnePx(height.value));
+}
