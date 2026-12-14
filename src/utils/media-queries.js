@@ -122,7 +122,7 @@ function queryWords(query) {
   return words;
 }
 
-const COMPARISON = /(<=|>=|<|>|=)/;
+const COMPARISON = /([<>]=?|=)/;
 
 const FLIPPED = new Map([
   ['<', '>'],
