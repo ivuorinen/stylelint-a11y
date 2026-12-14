@@ -62,7 +62,7 @@ export const CRITERIA = [
     id: '1.3.2',
     title: 'Meaningful Sequence',
     level: 'A',
-    css: '`order`, `*-reverse` directions and grid placement that reorder content',
+    css: '`order` and `*-reverse` flex directions that reorder content',
   },
   { id: '1.3.3', title: 'Sensory Characteristics', level: 'A', notCheckable: 'content' },
   {
@@ -185,7 +185,7 @@ export const CRITERIA = [
     id: '2.4.3',
     title: 'Focus Order',
     level: 'A',
-    css: '`order`, `*-reverse` directions and grid placement that reorder content',
+    css: '`order` and `*-reverse` flex directions that reorder content',
   },
   { id: '2.4.4', title: 'Link Purpose (In Context)', level: 'A', notCheckable: 'markup' },
   { id: '2.4.5', title: 'Multiple Ways', level: 'AA', notCheckable: 'content' },

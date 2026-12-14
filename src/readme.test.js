@@ -15,7 +15,7 @@ describe('generated README sections', () => {
     const rows = renderRules()
       .split('\n')
       .filter((line) => line.includes('](src/rules/'));
-    expect(rows).toHaveLength(23);
+    expect(rows).toHaveLength(24);
   });
 
   it('rules table shows the classification', () => {
@@ -42,7 +42,7 @@ describe('generated README sections', () => {
   it('coverage summary counts', () => {
     const coverage = renderCoverage();
     expect(coverage).toContain(
-      '- Level A: 3 checked, 4 not yet checked, 24 not checkable from CSS'
+      '- Level A: 5 checked, 2 not yet checked, 24 not checkable from CSS'
     );
     expect(coverage).toContain(
       '- Level AA: 7 checked, 3 not yet checked, 14 not checkable from CSS'

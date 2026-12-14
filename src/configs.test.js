@@ -12,6 +12,7 @@ const AA = [
   'no-flashing-animation',
   'no-outline-none',
   'no-viewport-font-size',
+  'no-visual-reordering',
   'no-wide-fixed-width',
   'selector-pseudo-class-focus',
   'target-size-is-sufficient',

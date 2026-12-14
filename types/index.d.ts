@@ -24,6 +24,7 @@ export type A11yRuleName =
   | 'a11y/no-spread-text'
   | 'a11y/no-text-align-justify'
   | 'a11y/no-viewport-font-size'
+  | 'a11y/no-visual-reordering'
   | 'a11y/no-wide-fixed-width'
   | 'a11y/selector-pseudo-class-focus'
   | 'a11y/target-size-is-sufficient'

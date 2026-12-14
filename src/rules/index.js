@@ -16,6 +16,7 @@ import noOutlineNone from './no-outline-none/index.js';
 import noSpreadText from './no-spread-text/index.js';
 import noTextAlignJustify from './no-text-align-justify/index.js';
 import noViewportFontSize from './no-viewport-font-size/index.js';
+import noVisualReordering from './no-visual-reordering/index.js';
 import noWideFixedWidth from './no-wide-fixed-width/index.js';
 import selectorPseudoClassFocus from './selector-pseudo-class-focus/index.js';
 import targetSizeIsSufficient from './target-size-is-sufficient/index.js';
@@ -108,6 +109,12 @@ export default {
     rule: noViewportFontSize,
     criteria: ['1.4.4'],
     check: 'certain',
+    fixable: false,
+  },
+  'no-visual-reordering': {
+    rule: noVisualReordering,
+    criteria: ['1.3.2', '2.4.3'],
+    check: 'heuristic',
     fixable: false,
   },
   'no-wide-fixed-width': {

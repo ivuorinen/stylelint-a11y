@@ -54,6 +54,7 @@ Each rule links to its documentation, with examples and options.
 | [no-spread-text](src/rules/no-spread-text/README.md) | 1.4.8 (AAA) | AAA | warning | yes |
 | [no-text-align-justify](src/rules/no-text-align-justify/README.md) | 1.4.8 (AAA) | AAA | warning | yes |
 | [no-viewport-font-size](src/rules/no-viewport-font-size/README.md) | 1.4.4 (AA) | AA, AAA | error | no |
+| [no-visual-reordering](src/rules/no-visual-reordering/README.md) | 1.3.2 (A), 2.4.3 (A) | AA, AAA | warning | no |
 | [no-wide-fixed-width](src/rules/no-wide-fixed-width/README.md) | 1.4.10 (AA) | AA, AAA | warning | no |
 | [selector-pseudo-class-focus](src/rules/selector-pseudo-class-focus/README.md) | 2.1.1 (A), 2.1.3 (AAA) | AA, AAA | warning | yes |
 | [target-size-is-sufficient](src/rules/target-size-is-sufficient/README.md) | 2.5.8 (AA) | AA, AAA | warning | no |
@@ -125,7 +126,7 @@ the running page. A clean run is not a WCAG conformance claim.
 
 <!-- coverage:start -->
 
-- Level A: 3 checked, 4 not yet checked, 24 not checkable from CSS
+- Level A: 5 checked, 2 not yet checked, 24 not checkable from CSS
 - Level AA: 7 checked, 3 not yet checked, 14 not checkable from CSS
 - Level AAA: 3 checked, 6 not yet checked, 22 not checkable from CSS
 
@@ -138,7 +139,7 @@ the running page. A clean run is not a WCAG conformance claim.
 | 1.2.2 | Captions (Prerecorded) | Not checkable from CSS | Audio and video content is not expressed in CSS. |
 | 1.2.3 | Audio Description or Media Alternative (Prerecorded) | Not checkable from CSS | Audio and video content is not expressed in CSS. |
 | 1.3.1 | Info and Relationships | Not checkable from CSS | Depends on HTML elements, attributes or text alternatives. |
-| 1.3.2 | Meaningful Sequence | Not yet checked | `order`, `*-reverse` directions and grid placement that reorder content |
+| 1.3.2 | Meaningful Sequence | Checked | `a11y/no-visual-reordering` (warning): `order` and `*-reverse` flex directions that reorder content |
 | 1.3.3 | Sensory Characteristics | Not checkable from CSS | Depends on wording, language or how pages are organised. |
 | 1.4.1 | Use of Color | Not yet checked | links whose underline is removed with no cue other than colour |
 | 1.4.2 | Audio Control | Not checkable from CSS | Audio and video content is not expressed in CSS. |
@@ -150,7 +151,7 @@ the running page. A clean run is not a WCAG conformance claim.
 | 2.3.1 | Three Flashes or Below Threshold | Checked | `a11y/no-flashing-animation` (warning): fast, endless animations of brightness or colour |
 | 2.4.1 | Bypass Blocks | Not checkable from CSS | Depends on HTML elements, attributes or text alternatives. |
 | 2.4.2 | Page Titled | Not checkable from CSS | Depends on HTML elements, attributes or text alternatives. |
-| 2.4.3 | Focus Order | Not yet checked | `order`, `*-reverse` directions and grid placement that reorder content |
+| 2.4.3 | Focus Order | Checked | `a11y/no-visual-reordering` (warning): `order` and `*-reverse` flex directions that reorder content |
 | 2.4.4 | Link Purpose (In Context) | Not checkable from CSS | Depends on HTML elements, attributes or text alternatives. |
 | 2.5.1 | Pointer Gestures | Not checkable from CSS | Depends on scripting, timing or interaction handling. |
 | 2.5.2 | Pointer Cancellation | Not checkable from CSS | Depends on scripting, timing or interaction handling. |
