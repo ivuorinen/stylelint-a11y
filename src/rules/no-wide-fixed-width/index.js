@@ -5,7 +5,7 @@ import valueParser from 'postcss-value-parser';
 import { declarationContexts, effectiveDeclaration } from '../../utils/declarations.js';
 import { VIEWPORT_UNITS, toPx } from '../../utils/lengths.js';
 import { appliesAtWidth } from '../../utils/media-queries.js';
-import { selectorSubjects } from '../../utils/selectors.js';
+import { coversSelectors, selectorSubjects } from '../../utils/selectors.js';
 
 export const ruleName = 'a11y/no-wide-fixed-width';
 
@@ -75,21 +75,88 @@ function capsWidth(value) {
   return relative || (toPx(value, { rem: false }) ?? Infinity) <= REFLOW_WIDTH_PX;
 }
 
-/** The width declarations of `context` that do not fit a 320px viewport. */
+const WIDTH = family('width', 'inline-size');
+const MIN_WIDTH = family('min-width', 'min-inline-size');
+const MAX_WIDTH = family('max-width', 'max-inline-size');
+
+/**
+ * The width declarations of `context` that do not fit a 320px viewport, each with the
+ * property family that holds it.
+ */
 function wideDeclarations(context) {
   const found = [];
-  const minWidth = effectiveDeclaration(context, family('min-width', 'min-inline-size'));
-  const width = effectiveDeclaration(context, family('width', 'inline-size'));
-  const maxWidth = effectiveDeclaration(context, family('max-width', 'max-inline-size'));
+  const minWidth = effectiveDeclaration(context, MIN_WIDTH);
+  const width = effectiveDeclaration(context, WIDTH);
+  const maxWidth = effectiveDeclaration(context, MAX_WIDTH);
 
   // `min-width` beats `max-width`, so nothing caps it.
-  if (minWidth && isTooWide(minWidth.value)) found.push(minWidth);
+  if (minWidth && isTooWide(minWidth.value)) found.push({ declaration: minWidth, of: MIN_WIDTH });
   if (width && isTooWide(width.value) && !(maxWidth && capsWidth(maxWidth.value))) {
-    found.push(width);
+    found.push({ declaration: width, of: WIDTH });
   }
 
   return found;
 }
+
+/**
+ * True when `context` undoes a finding in property family `of` at 320px: it hides the
+ * element, sets the family to a value that fits, or caps a width with `max-width`.
+ */
+function undoes(context, of) {
+  const display = effectiveDeclaration(context, (name) => name === 'display');
+  const same = effectiveDeclaration(context, of);
+  const maxWidth = effectiveDeclaration(context, MAX_WIDTH);
+
+  return (
+    display?.value.trim().toLowerCase() === 'none' ||
+    (same !== null && !isTooWide(same.value)) ||
+    (of === WIDTH && maxWidth !== null && capsWidth(maxWidth.value))
+  );
+}
+
+const inMediaQuery = (node) => {
+  for (let ancestor = node; ancestor; ancestor = ancestor.parent) {
+    if (ancestor.type === 'atrule' && ancestor.name.toLowerCase() === 'media') return true;
+  }
+
+  return false;
+};
+
+const SETS_OVERRIDE = (name) =>
+  WIDTH(name) || MIN_WIDTH(name) || MAX_WIDTH(name) || name === 'display';
+
+/**
+ * The file's desktop-first overrides, `.sidebar { width: 400px }` followed by
+ * `@media (max-width: 768px) { .sidebar { width: auto } }`: every context inside a media
+ * query that can apply at 320px and that sets a width or `display`, indexed by each selector
+ * of its rule. A finding then reads only the overrides that share its first selector, which
+ * bounds the lookup on large files. Source order and specificity are not compared, so an
+ * override silences a finding wherever it sits: the rule errs toward silence.
+ */
+function overrideIndex(root) {
+  const index = new Map();
+
+  root.walkRules((rule) => {
+    if (!isStandardSyntaxRule(rule) || !rule.selector) return;
+
+    for (const context of declarationContexts(rule)) {
+      if (!inMediaQuery(context) || appliesAtWidth(context, REFLOW_WIDTH_PX) === false) continue;
+      if (!effectiveDeclaration(context, SETS_OVERRIDE)) continue;
+
+      for (const selector of rule.selectors) {
+        index.set(selector, [...(index.get(selector) ?? []), { rule, context }]);
+      }
+    }
+  });
+
+  return index;
+}
+
+/** True when an override covering every selector of `rule` undoes the finding. */
+const isOverridden = (index, rule, of) =>
+  (index.get(rule.selectors.at(0)) ?? []).some(
+    (candidate) => coversSelectors(candidate.rule, rule) && undoes(candidate.context, of)
+  );
 
 export default function (actual) {
   return (root, result) => {
@@ -98,6 +165,8 @@ export default function (actual) {
     if (!validOptions || !actual) {
       return;
     }
+
+    const overrides = overrideIndex(root);
 
     root.walkRules((rule) => {
       if (!isStandardSyntaxRule(rule) || !rule.selector) {
@@ -113,7 +182,9 @@ export default function (actual) {
         // not shown at the width WCAG measures.
         if (appliesAtWidth(context, REFLOW_WIDTH_PX) !== true) continue;
 
-        for (const declaration of wideDeclarations(context)) {
+        for (const { declaration, of } of wideDeclarations(context)) {
+          if (isOverridden(overrides, rule, of)) continue;
+
           utils.report({
             message: messages.expected(
               rule.selector,

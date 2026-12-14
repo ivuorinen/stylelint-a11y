@@ -58,6 +58,39 @@ The following patterns are _not_ considered violations:
 }
 ```
 
+## Desktop-first overrides
+
+A wide box that a media query narrows on small screens fits at 320px, so it is
+not reported:
+
+```css
+/* not a violation */
+.sidebar {
+  width: 400px;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: auto;
+  }
+}
+```
+
+A width is overridden when another rule in the same file, inside a media query
+that can apply at 320px, targets at least every selector of the reported rule
+and does one of these:
+
+- sets the same property to a value that is not over 320px: a keyword, a
+  percentage, a viewport unit, a function, `rem`, or 320px or less;
+- caps a `width` with a `max-width`, as above;
+- hides the element with `display: none`.
+
+Source order and specificity are not compared: an override silences the report
+wherever it sits in the file.
+
+**Known miss:** an override in another file is not seen, and the width is
+reported.
+
 ## What the rule skips
 
 - Rules inside a `@media` query that cannot apply at a 320px viewport, such as

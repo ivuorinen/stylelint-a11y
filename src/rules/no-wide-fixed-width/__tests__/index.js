@@ -40,6 +40,45 @@ testRule({
   ].map(([code, args]) => ({ code, message: messages.expected(...args) })),
 });
 
+// Desktop-first overrides: a narrower value in a query that applies at 320px
+testRule({
+  ruleName,
+  config: [true],
+
+  accept: [
+    '.sidebar { width: 400px; } @media (max-width: 768px) { .sidebar { width: auto; } }',
+    '.sidebar { width: 400px; @media (max-width: 768px) { width: auto; } }',
+    '@media (max-width: 768px) { .sidebar { display: none; } } .sidebar { width: 400px; }',
+    '.a { width: 400px; } @media (max-width: 600px) { .a, .b { max-width: 100%; } }',
+    '.a { min-width: 500px; } @media (max-width: 600px) { .a { min-width: 0; } }',
+    '.a { width: 400px; } @media (max-width: 600px) { .a { width: 20rem; } }',
+  ].map((code) => ({ code })),
+
+  reject: [
+    [
+      '.a { width: 400px; } @media (max-width: 300px) { .a { width: auto; } }',
+      ['.a', 'width', '400px'],
+    ],
+    [
+      '.a, .b { width: 400px; } @media (max-width: 768px) { .a { width: auto; } }',
+      ['.a, .b', 'width', '400px'],
+    ],
+    [
+      '@media (max-width: 768px) { .a { min-width: 0; } } .a { width: 400px; }',
+      ['.a', 'width', '400px'],
+    ],
+    // only media queries hold overrides
+    [
+      '.a { width: 400px; } @supports (display: grid) { .a { width: auto; } }',
+      ['.a', 'width', '400px'],
+    ],
+    [
+      '.a { width: 400px; } @media (max-width: 600px) { .a { color: red; } }',
+      ['.a', 'width', '400px'],
+    ],
+  ].map(([code, args]) => ({ code, message: messages.expected(...args) })),
+});
+
 // config: [false] triggers the !actual guard
 testRule({
   ruleName,
