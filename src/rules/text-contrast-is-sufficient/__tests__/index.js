@@ -5,6 +5,10 @@ testRule({
   config: [true],
 
   accept: [
+    // text over an image or gradient: the stylesheet cannot show its contrast
+    '.hero { background-image: url(x.jpg); background-color: #fff; color: #eee; }',
+    '.hero { background: url(x.jpg); background-color: #333; color: #444; }',
+    '.a { background-color: #fff; background-image: linear-gradient(#000, #000); color: #eee; }',
     '.a { color: #767676; background-color: #fff; }',
     '.a { color: #777; background: #fff; }', // 4.47, no size: only 3:1 applies
     '.a { color: #777; background: #fff; font-size: 24px; }',

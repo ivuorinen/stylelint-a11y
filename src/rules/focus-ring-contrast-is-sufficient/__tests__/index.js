@@ -5,6 +5,7 @@ testRule({
   config: [true],
 
   accept: [
+    'a:focus { outline: 2px solid #eee; outline-offset: -2px; background-color: #fff; background-image: linear-gradient(#000, #000); }',
     'a:focus-visible { outline: 2px solid #000; background: #fff; }',
     'a:focus { outline: 2px solid transparent; background: #fff; }',
     'a:focus { outline: 2px solid; background: #fff; }',

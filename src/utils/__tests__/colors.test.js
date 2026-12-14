@@ -25,6 +25,19 @@ describe('opaqueBackground', () => {
         ['background-color', '#fff'],
       ],
     ],
+    // a later shorthand resets the image; `none` paints nothing
+    [
+      [
+        ['background-image', 'url(x.png)'],
+        ['background', '#fff'],
+      ],
+    ],
+    [
+      [
+        ['background-image', 'none'],
+        ['background-color', '#fff'],
+      ],
+    ],
   ])('reads %j as white', (pairs) => expect(opaqueBackground(context(...pairs))).toEqual(WHITE));
 
   it.each([
@@ -36,6 +49,25 @@ describe('opaqueBackground', () => {
       [
         ['background-color', '#fff'],
         ['background', 'linear-gradient(#fff, #000)'],
+      ],
+    ],
+    // an image painted over the colour, from the longhand or an earlier shorthand
+    [
+      [
+        ['background-image', 'url(x.jpg)'],
+        ['background-color', '#fff'],
+      ],
+    ],
+    [
+      [
+        ['background-color', '#fff'],
+        ['-webkit-background-image', 'linear-gradient(#000, #000)'],
+      ],
+    ],
+    [
+      [
+        ['background', 'url(x.jpg)'],
+        ['background-color', '#333'],
       ],
     ],
   ])('is null for %j', (pairs) => expect(opaqueBackground(context(...pairs))).toBeNull());
