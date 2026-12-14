@@ -2,7 +2,11 @@ import stylelint from 'stylelint';
 const { utils } = stylelint;
 import isStandardSyntaxRule from 'stylelint/lib/utils/isStandardSyntaxRule.mjs';
 import valueParser from 'postcss-value-parser';
-import { declarationContexts, effectiveDeclaration } from '../../utils/declarations.js';
+import {
+  declarationContexts,
+  effectiveDeclaration,
+  enclosingRules,
+} from '../../utils/declarations.js';
 import { toPx } from '../../utils/lengths.js';
 import { inPrintOnlyMedia } from '../../utils/media-queries.js';
 import { selectorSubjects } from '../../utils/selectors.js';
@@ -57,6 +61,22 @@ const isLinkInText = (subject) =>
   subject.ancestorTypes.includes('p') &&
   !subject.pseudoClasses.some((pseudo) => [...CUE_STATES, ':active'].includes(pseudo));
 
+/**
+ * True when a subject of `rule` names a link: an `a`, or `&` standing for an enclosing rule
+ * whose subject is one, as in `a { &:hover { … } }`.
+ */
+function namesLink(subject, rule) {
+  if (!subject.nesting) return isLink(subject);
+  if (subject.pseudoElement) return false;
+
+  const [parent] = enclosingRules(rule);
+
+  return (
+    parent !== undefined &&
+    selectorSubjects(parent.selector).some((outer) => namesLink(outer, parent))
+  );
+}
+
 /** True when some rule in the file gives links a cue on hover or focus. */
 function cuesOnState(root) {
   let found = false;
@@ -65,7 +85,8 @@ function cuesOnState(root) {
     if (found || !isStandardSyntaxRule(rule) || !rule.selector) return;
 
     const onState = selectorSubjects(rule.selector).some(
-      (subject) => isLink(subject) && subject.pseudoClasses.some((p) => CUE_STATES.includes(p))
+      (subject) =>
+        namesLink(subject, rule) && subject.pseudoClasses.some((p) => CUE_STATES.includes(p))
     );
 
     found = onState && [...declarationContexts(rule)].some(setsCue);

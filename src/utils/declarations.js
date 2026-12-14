@@ -72,6 +72,16 @@ export function someContext(rule, violates) {
 }
 
 /**
+ * The rules a nested rule sits in, nearest first, looking through at-rules between them. In
+ * `.a { @media screen { & b { } } }`, `& b` sits in `.a`.
+ */
+export function* enclosingRules(rule) {
+  for (let node = rule.parent; node.type !== 'root'; node = node.parent) {
+    if (node.type === 'rule') yield node;
+  }
+}
+
+/**
  * A property name with any vendor prefix removed, so `-webkit-box-shadow` is
  * recognised as `box-shadow`. Hand-written legacy CSS carries the prefixed
  * spelling alone; autoprefixed output carries both.

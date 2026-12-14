@@ -64,9 +64,18 @@ describe('selectorSubjects', () => {
         attributes: [],
         pseudoClasses: [':hover'],
         pseudoElement: false,
+        nesting: false,
         ancestorTypes: ['div', 'p'],
       },
     ]));
+  it('flags a subject that is the nesting selector', () =>
+    expect(selectorSubjects('&:hover')[0]).toMatchObject({
+      type: null,
+      nesting: true,
+      pseudoClasses: [':hover'],
+    }));
+  it('does not flag & on an ancestor', () =>
+    expect(selectorSubjects('& a')[0]).toMatchObject({ type: 'a', nesting: false }));
   it('returns one subject per selector', () =>
     expect(selectorSubjects('button, [role="button"]').map((s) => [s.type, s.attributes])).toEqual([
       ['button', []],

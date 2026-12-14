@@ -40,6 +40,7 @@ function readSubject(selector) {
     attributes: [],
     pseudoClasses: [],
     pseudoElement: false,
+    nesting: false,
     ancestorTypes: [],
   };
   let compound = [];
@@ -60,6 +61,7 @@ function readSubject(selector) {
     const value = node.value?.toLowerCase() ?? null;
 
     if (node.type === 'tag') subject.type = value;
+    else if (node.type === 'nesting') subject.nesting = true;
     else if (node.type === 'class') subject.classes.push(value);
     else if (node.type === 'id') subject.ids.push(value);
     else if (node.type === 'attribute') {
@@ -76,12 +78,13 @@ function readSubject(selector) {
 /**
  * The subject — the last compound — of each selector in `selector`, lowercased, with attribute
  * values unquoted. Functional pseudo-classes appear by name only (`a:not(.x)` gives `:not` and
- * no class): their arguments do not describe the element. `[]` when the selector cannot be
+ * no class): their arguments do not describe the element. `nesting` is true when the subject
+ * compound holds `&`, so the element is the enclosing rule's. `[]` when the selector cannot be
  * parsed.
  * @param {string} selector
  * @returns {{ type: string | null, classes: string[], ids: string[],
  *   attributes: { name: string, value: string | null }[], pseudoClasses: string[],
- *   pseudoElement: boolean, ancestorTypes: string[] }[]}
+ *   pseudoElement: boolean, nesting: boolean, ancestorTypes: string[] }[]}
  */
 export function selectorSubjects(selector) {
   const subjects = [];

@@ -1,4 +1,16 @@
-import { boxSides, isVisuallyHidden } from '../declarations.js';
+import { boxSides, enclosingRules, isVisuallyHidden } from '../declarations.js';
+
+describe('enclosingRules', () => {
+  const root = { type: 'root' };
+  const outer = { type: 'rule', selector: '.outer', parent: root };
+  const media = { type: 'atrule', name: 'media', parent: outer };
+  const middle = { type: 'rule', selector: '& .middle', parent: media };
+  const inner = { type: 'rule', selector: '& a', parent: middle };
+
+  it('yields the rules a rule sits in, nearest first, through at-rules', () =>
+    expect([...enclosingRules(inner)]).toEqual([middle, outer]));
+  it('yields nothing for a top-level rule', () => expect([...enclosingRules(outer)]).toEqual([]));
+});
 
 /** A declaration context from `[prop, value]` pairs, as PostCSS would hold it. */
 const context = (...pairs) => ({

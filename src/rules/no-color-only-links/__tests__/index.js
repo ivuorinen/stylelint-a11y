@@ -19,6 +19,11 @@ testRule({
     'p a { text-decoration: none; background-image: linear-gradient(currentColor, currentColor); }',
     'p a { text-decoration: none; background: url(dot.svg) bottom repeat-x; }',
     'p a { text-decoration: none; border-block-end: 2px dotted; }',
+    // hover and focus cues written with nesting
+    'p a { text-decoration: none; &:hover { text-decoration: underline; } }',
+    'p a { text-decoration: none; @media (hover: hover) { &:hover { text-decoration: underline; } } }',
+    'a { &:focus-visible { box-shadow: 0 2px currentColor; } } p a { text-decoration: none; }',
+    'nav { & a { &:hover { text-decoration: underline; } } } p a { text-decoration: none; }',
     // a later rule after the hover cue is found
     'a:hover { text-decoration: underline; } p a { text-decoration: none; } .x { color: red; }',
   ].map((code) => ({ code })),
@@ -31,6 +36,11 @@ testRule({
     ['p a { text-decoration: none; border-bottom: 0; background: red; }', 'p a'],
     ['p a { text-decoration: none; box-shadow: none; background-image: none; }', 'p a'],
     ['p a { text-decoration: none; } p a:active { text-decoration: underline; }', 'p a'],
+    // `&:hover` on something other than a link is not a link cue
+    ['p a { text-decoration: none; } .x { &:hover { text-decoration: underline; } }', 'p a'],
+    ['p a { text-decoration: none; } :hover { text-decoration: underline; }', 'p a'],
+    ['p a { text-decoration: none; } &:hover { text-decoration: underline; }', 'p a'],
+    ['p a { text-decoration: none; &:hover::after { text-decoration: underline; } }', 'p a'],
   ].map(([code, selector]) => ({ code, message: messages.expected(selector) })),
 });
 

@@ -72,9 +72,11 @@ p a:focus {
 
 - **A cue on hover or focus.** When any rule in the file gives `a:hover`,
   `a:focus` or `a:focus-visible` one of the cues above, nothing in the file is
-  reported. W3C technique G183 passes a colour-only link whose colour contrasts
-  3:1 with the text around it and that shows a cue on hover and focus. The rule
-  cannot check the contrast, so it takes the cue as the sign.
+  reported. A nested `&:hover` inside a link's rule counts the same way:
+  `p a { &:hover { text-decoration: underline } }`. W3C technique G183 passes a
+  colour-only link whose colour contrasts 3:1 with the text around it and that
+  shows a cue on hover and focus. The rule cannot check the contrast, so it
+  takes the cue as the sign.
 - Links outside a paragraph, such as `nav a` or a bare `a`: navigation and
   buttons are not links in running text.
 - Pseudo-elements and print-only styles.
