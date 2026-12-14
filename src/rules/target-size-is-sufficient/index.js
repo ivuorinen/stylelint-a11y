@@ -1,7 +1,13 @@
 import stylelint from 'stylelint';
 const { utils } = stylelint;
 import isStandardSyntaxRule from 'stylelint/lib/utils/isStandardSyntaxRule.mjs';
-import { boxSides, declarationContexts, effectiveDeclaration } from '../../utils/declarations.js';
+import valueParser from 'postcss-value-parser';
+import {
+  boxSides,
+  declarationContexts,
+  effectiveDeclaration,
+  isVisuallyHidden,
+} from '../../utils/declarations.js';
 import { formatNumber, toPx } from '../../utils/lengths.js';
 import { inPrintOnlyMedia } from '../../utils/media-queries.js';
 import { selectorSubjects } from '../../utils/selectors.js';
@@ -62,12 +68,33 @@ const setsBorder = (context) =>
  */
 function isTarget(subject, display) {
   if (subject.pseudoElement) return false;
+  if (subject.attributes.some(({ name, value }) => name === 'type' && value === 'hidden')) {
+    return false;
+  }
   if (CONTROL_TYPES.has(subject.type)) return true;
   if (subject.attributes.some(({ name, value }) => name === 'role' && value === 'button')) {
     return true;
   }
 
   return subject.type === 'a' && display !== null && !NO_BOX_DISPLAYS.has(display);
+}
+
+/**
+ * True when the control is not shown: visually hidden, `opacity: 0`, or `visibility: hidden`.
+ * Custom checkboxes and switches hide the native input this way, and the visible label is
+ * the target.
+ */
+function isHidden(context) {
+  const opacity = effectiveText(context, (name) => name === 'opacity');
+  const amount = opacity === null ? false : valueParser.unit(opacity);
+  const visibility = effectiveText(context, (name) => name === 'visibility');
+
+  return (
+    isVisuallyHidden(context) ||
+    (Boolean(amount) && Number(amount.number) === 0) ||
+    visibility === 'hidden' ||
+    visibility === 'collapse'
+  );
 }
 
 /** The sum of two padding sides in px, a missing side being 0, or `null` when one is unknown. */
@@ -133,7 +160,7 @@ export default function (actual) {
       for (const context of declarationContexts(rule)) {
         const display = effectiveText(context, (name) => name === 'display');
 
-        if (display === 'none' || inPrintOnlyMedia(context)) continue;
+        if (display === 'none' || inPrintOnlyMedia(context) || isHidden(context)) continue;
         if (!subjects.some((subject) => isTarget(subject, display))) continue;
 
         const size = targetSize(context);

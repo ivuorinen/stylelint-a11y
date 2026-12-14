@@ -76,6 +76,10 @@ button {
 ## What the rule skips
 
 - Rules that set `display: none`.
+- Hidden controls: visually hidden (1px or less, or clipped), `opacity: 0`,
+  `visibility: hidden`, and `input[type="hidden"]`. Custom checkboxes and
+  switches hide the native input this way, and their visible label is the
+  target.
 - Rules that draw a border without `box-sizing: border-box`: the border adds
   to the target, and the rule does not add it up.
 - Pseudo-elements such as `a::before`.

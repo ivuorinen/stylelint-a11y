@@ -17,6 +17,14 @@ testRule({
     'button { width: 16px; }',
     'button { display: none; width: 16px; height: 16px; }',
     'button { height: 16px; }',
+    // hidden controls: the visible label is the target
+    '.switch input { opacity: 0; width: 0; height: 0; }',
+    'input[type="checkbox"] { position: absolute; opacity: 0; width: 1px; height: 1px; }',
+    'input[type="file"] { width: .1px; height: .1px; opacity: 0; }',
+    'input[type="radio"] { position: absolute; clip: rect(0 0 0 0); width: 16px; height: 16px; }',
+    'input[type="hidden"] { width: 16px; height: 16px; }',
+    'input { opacity: 0%; width: 16px; height: 16px; }',
+    'button { visibility: hidden; width: 16px; height: 16px; }',
     // padding the rule cannot resolve
     'button { width: 16px; height: 16px; padding: 1em; }',
     'button { width: 16px; height: 16px; padding-inline: 2px 1em; }',
@@ -46,6 +54,11 @@ testRule({
     ],
     ['button { width: 16px; height: 16px; min-height: 2em; }', ['button', '16', '16']],
     ['button { width: 16px; height: 16px; border: 0; }', ['button', '16', '16']],
+    [
+      'button { width: 16px; height: 16px; opacity: 0.5; visibility: visible; }',
+      ['button', '16', '16'],
+    ],
+    ['input[type="text"] { width: 16px; height: 16px; }', ['input[type="text"]', '16', '16']],
     ['button { width: 16px; height: 16px; border-color: red; }', ['button', '16', '16']],
     [
       'a { display: block; width: 16px; height: 16px; border: 4px solid; box-sizing: border-box; }',
