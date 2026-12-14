@@ -56,6 +56,7 @@ Each rule links to its documentation, with examples and options.
 | [no-viewport-font-size](src/rules/no-viewport-font-size/README.md) | 1.4.4 (AA) | AA, AAA | error | no |
 | [no-wide-fixed-width](src/rules/no-wide-fixed-width/README.md) | 1.4.10 (AA) | AA, AAA | warning | no |
 | [selector-pseudo-class-focus](src/rules/selector-pseudo-class-focus/README.md) | 2.1.1 (A), 2.1.3 (AAA) | AA, AAA | warning | yes |
+| [target-size-is-sufficient](src/rules/target-size-is-sufficient/README.md) | 2.5.8 (AA) | AA, AAA | warning | no |
 | [text-contrast-is-sufficient](src/rules/text-contrast-is-sufficient/README.md) | 1.4.3 (AA) | AA, AAA | error | no |
 | [text-spacing-is-readable](src/rules/text-spacing-is-readable/README.md) | — | best practice | — | yes |
 
@@ -125,7 +126,7 @@ the running page. A clean run is not a WCAG conformance claim.
 <!-- coverage:start -->
 
 - Level A: 3 checked, 4 not yet checked, 24 not checkable from CSS
-- Level AA: 6 checked, 4 not yet checked, 14 not checkable from CSS
+- Level AA: 7 checked, 3 not yet checked, 14 not checkable from CSS
 - Level AAA: 3 checked, 6 not yet checked, 22 not checkable from CSS
 
 ### Level A
@@ -184,7 +185,7 @@ the running page. A clean run is not a WCAG conformance claim.
 | 2.4.7 | Focus Visible | Checked | `a11y/no-outline-none` (error): focus outline removed without a replacement |
 | 2.4.11 | Focus Not Obscured (Minimum) | Not yet checked | sticky or fixed bars without `scroll-padding` |
 | 2.5.7 | Dragging Movements | Not checkable from CSS | Depends on scripting, timing or interaction handling. |
-| 2.5.8 | Target Size (Minimum) | Not yet checked | interactive selectors sized under 24px |
+| 2.5.8 | Target Size (Minimum) | Checked | `a11y/target-size-is-sufficient` (warning): interactive selectors sized under 24px |
 | 3.1.2 | Language of Parts | Not checkable from CSS | Depends on HTML elements, attributes or text alternatives. |
 | 3.2.3 | Consistent Navigation | Not checkable from CSS | Depends on wording, language or how pages are organised. |
 | 3.2.4 | Consistent Identification | Not checkable from CSS | Depends on wording, language or how pages are organised. |

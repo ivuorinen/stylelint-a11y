@@ -14,6 +14,7 @@ const AA = [
   'no-viewport-font-size',
   'no-wide-fixed-width',
   'selector-pseudo-class-focus',
+  'target-size-is-sufficient',
   'text-contrast-is-sufficient',
 ].map((name) => `a11y/${name}`);
 const AAA_EXTRA = ['media-prefers-reduced-motion', 'no-spread-text', 'no-text-align-justify'].map(

@@ -18,6 +18,7 @@ import noTextAlignJustify from './no-text-align-justify/index.js';
 import noViewportFontSize from './no-viewport-font-size/index.js';
 import noWideFixedWidth from './no-wide-fixed-width/index.js';
 import selectorPseudoClassFocus from './selector-pseudo-class-focus/index.js';
+import targetSizeIsSufficient from './target-size-is-sufficient/index.js';
 import textContrastIsSufficient from './text-contrast-is-sufficient/index.js';
 import textSpacingIsReadable from './text-spacing-is-readable/index.js';
 
@@ -120,6 +121,12 @@ export default {
     criteria: ['2.1.1', '2.1.3'],
     check: 'heuristic',
     fixable: true,
+  },
+  'target-size-is-sufficient': {
+    rule: targetSizeIsSufficient,
+    criteria: ['2.5.8'],
+    check: 'heuristic',
+    fixable: false,
   },
   'text-contrast-is-sufficient': {
     rule: textContrastIsSufficient,

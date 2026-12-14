@@ -25,6 +25,7 @@ describe('rules registry', () => {
         'no-viewport-font-size',
         'no-wide-fixed-width',
         'selector-pseudo-class-focus',
+        'target-size-is-sufficient',
         'text-contrast-is-sufficient',
         'text-spacing-is-readable',
       ].sort()

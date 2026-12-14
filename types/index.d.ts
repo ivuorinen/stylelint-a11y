@@ -26,6 +26,7 @@ export type A11yRuleName =
   | 'a11y/no-viewport-font-size'
   | 'a11y/no-wide-fixed-width'
   | 'a11y/selector-pseudo-class-focus'
+  | 'a11y/target-size-is-sufficient'
   | 'a11y/text-contrast-is-sufficient'
   | 'a11y/text-spacing-is-readable';
 

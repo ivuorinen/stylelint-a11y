@@ -85,6 +85,81 @@ export const effectiveValue = (node, prop) => {
   return declaration ? declaration.value : null;
 };
 
+const SIDES = ['top', 'right', 'bottom', 'left'];
+
+/** The logical longhand of each physical side, for left-to-right horizontal text. */
+const LOGICAL_SIDES = new Map([
+  ['top', 'block-start'],
+  ['right', 'inline-end'],
+  ['bottom', 'block-end'],
+  ['left', 'inline-start'],
+]);
+
+/** For each number of words a property accepts, the word that sets each of its sides. */
+const FOUR_SIDE_LAYOUTS = new Map([
+  [1, [0, 0, 0, 0]],
+  [2, [0, 1, 0, 1]],
+  [3, [0, 1, 2, 1]],
+  [4, [0, 1, 2, 3]],
+]);
+const TWO_SIDE_LAYOUTS = new Map([
+  [1, [0, 0]],
+  [2, [0, 1]],
+]);
+const ONE_SIDE_LAYOUTS = new Map([[1, [0]]]);
+
+/** Every property of `family` that sets box sides, with the sides it sets and their layouts. */
+function sideProperties(family) {
+  const properties = new Map([
+    [family, { sides: SIDES, layouts: FOUR_SIDE_LAYOUTS }],
+    [`${family}-block`, { sides: ['top', 'bottom'], layouts: TWO_SIDE_LAYOUTS }],
+    [`${family}-inline`, { sides: ['left', 'right'], layouts: TWO_SIDE_LAYOUTS }],
+  ]);
+
+  for (const side of SIDES) {
+    const one = { sides: [side], layouts: ONE_SIDE_LAYOUTS };
+
+    properties.set(family === 'padding' ? `padding-${side}` : side, one);
+    properties.set(`${family}-${LOGICAL_SIDES.get(side)}`, one);
+  }
+
+  return properties;
+}
+
+const SIDE_PROPERTIES = new Map([
+  ['padding', sideProperties('padding')],
+  ['inset', sideProperties('inset')],
+]);
+
+/**
+ * The value word that sets each side of the box in `family` (`'padding'` or `'inset'`), or
+ * `null` for a side nothing sets. The shorthand, the `-block` and `-inline` pairs and the
+ * single-side longhands are read in source order, so the last one to set a side wins. Logical
+ * sides assume left-to-right horizontal text. A value with more words than its property takes
+ * is invalid and ignored.
+ */
+export function boxSides(context, family) {
+  const properties = SIDE_PROPERTIES.get(family);
+  const sides = new Map(SIDES.map((side) => [side, null]));
+
+  for (const node of context.nodes) {
+    const property = node.type === 'decl' ? properties.get(node.prop.toLowerCase()) : undefined;
+
+    if (!property) continue;
+
+    const words = valueParser(node.value)
+      .nodes.filter((child) => child.type !== 'space')
+      .map((child) => valueParser.stringify(child));
+    const layout = property.layouts.get(words.length);
+
+    if (!layout) continue;
+
+    property.sides.forEach((side, index) => sides.set(side, words.at(layout.at(index))));
+  }
+
+  return Object.fromEntries(sides);
+}
+
 const atMostOnePx = (text) => {
   const px = toPx(text);
 
