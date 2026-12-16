@@ -70,7 +70,7 @@ export default function createMediaQueryRule({
       return blocks.some((parentNode) =>
         parentNode.nodes.some((childrenNode) => {
           if (childrenNode.type !== 'rule') return false;
-          if (!coversSelectors(childrenNode.selector, selector)) return false;
+          if (!coversSelectors(childrenNode, node)) return false;
 
           return childrenNode.nodes.some(
             (declaration) => declaration.type === 'decl' && declaration.prop.toLowerCase() === prop

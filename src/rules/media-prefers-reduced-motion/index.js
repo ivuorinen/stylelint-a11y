@@ -1,6 +1,5 @@
 import stylelint from 'stylelint';
 const { utils } = stylelint;
-import { parse } from 'postcss';
 import isStandardSyntaxRule from 'stylelint/lib/utils/isStandardSyntaxRule.mjs';
 import isCustomSelector from 'stylelint/lib/utils/isCustomSelector.mjs';
 import { coversSelectors } from '../../utils/selectors.js';
@@ -33,8 +32,8 @@ function collectOverrides(declarations, overridden) {
 }
 
 /**
- * Every property neutralised for `selector` by a reduced-motion block among
- * `siblings`. Handles both the flat form
+ * Every property neutralised for rule `node` by a reduced-motion block among
+ * its siblings. Handles both the flat form
  * (`@media (prefers-reduced-motion) { .a { animation: none } }`) and the
  * nested form (`.a { animation: 1s x; @media (prefers-reduced-motion) { animation: none } }`).
  *
@@ -42,7 +41,7 @@ function collectOverrides(declarations, overridden) {
  * as the rule it overrides, so one placed earlier in the source loses the
  * cascade and reduces no motion at all.
  */
-function overriddenProperties(node, selector) {
+function overriddenProperties(node) {
   const overridden = new Set();
   const siblings = node.parent.nodes;
   const following = siblings.slice(siblings.indexOf(node));
@@ -57,7 +56,7 @@ function overriddenProperties(node, selector) {
   // wrapped in `@supports` or a nested `@media` still counts.
   for (const block of featureQueryBlocks(following, MEDIA_FEATURE)) {
     for (const child of block.nodes) {
-      if (child.type === 'rule' && coversSelectors(child.selector, selector)) {
+      if (child.type === 'rule' && coversSelectors(child, node)) {
         collectOverrides(child.nodes, overridden);
       }
     }
@@ -91,7 +90,7 @@ function uncoveredProperties(selector, node) {
 
   if (animated.size === 0) return [];
 
-  const overridden = overriddenProperties(node, selector);
+  const overridden = overriddenProperties(node);
 
   return [...animated].filter((prop) => !overridden.has(overrideProperty(prop)));
 }
@@ -121,14 +120,17 @@ function applyOverrides(rule, props, source) {
  * Adds the missing overrides. The block is placed *after* the offending rule:
  * both have the same specificity, so an override placed before it would lose
  * the cascade and the fix would not reduce any motion.
+ *
+ * `postcss` is stylelint's own instance (`result.stylelint.postcss`): a node
+ * built by another PostCSS version is rebuilt when inserted.
  */
-function addOverrides(node, uncovered) {
+function addOverrides(node, uncovered, postcss) {
   const siblings = node.parent.nodes;
   const index = siblings.indexOf(node);
   const target = siblings.slice(index + 1).find(isReducedMotion);
 
   if (!target) {
-    const media = parse(`@media screen and (${MEDIA_FEATURE}: reduce) {}`).first;
+    const media = postcss.parse(`@media screen and (${MEDIA_FEATURE}: reduce) {}`).first;
     const override = node.clone();
 
     override.raws = { ...override.raws, before: '\n', after: '\n', semicolon: true };
@@ -147,7 +149,7 @@ function addOverrides(node, uncovered) {
   }
 
   const existing = target.nodes.find(
-    (child) => child.type === 'rule' && coversSelectors(child.selector, node.selector)
+    (child) => child.type === 'rule' && coversSelectors(child, node)
   );
 
   if (existing) {
@@ -194,7 +196,7 @@ export default function (actual) {
         node,
         ruleName,
         result,
-        fix: () => addOverrides(node, uncovered),
+        fix: () => addOverrides(node, uncovered, result.stylelint.postcss),
       });
     });
   };

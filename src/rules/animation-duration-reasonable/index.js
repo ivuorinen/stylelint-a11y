@@ -2,7 +2,9 @@ import stylelint from 'stylelint';
 const { utils } = stylelint;
 import isStandardSyntaxRule from 'stylelint/lib/utils/isStandardSyntaxRule.mjs';
 import { declarationContexts, effectiveDeclaration, unprefixed } from '../../utils/declarations.js';
+import { toSeconds } from '../../utils/durations.js';
 import { formatNumber } from '../../utils/lengths.js';
+import { splitTopLevelCommas } from '../../utils/lists.js';
 
 export const ruleName = 'a11y/animation-duration-reasonable';
 
@@ -15,26 +17,6 @@ const DEFAULT_MAX_DURATION = `${DEFAULT_MAX_DURATION_S}s`;
 
 const ignoredValues = ['none', 'inherit', 'initial', 'unset'];
 
-/**
- * Parses a CSS duration string (e.g. '500ms', '2s') to seconds.
- *
- * Unit identifiers are case-insensitive in CSS, and the fix path reads the
- * declaration as written — so this lowercases rather than assuming a
- * lowercased value. Without it `animation-duration: 10S` was reported by
- * detection (which lowercases) and then left untouched by `--fix`.
- */
-function parseDurationToSeconds(value) {
-  const lower = value.toLowerCase();
-
-  if (lower.endsWith('ms')) {
-    return parseFloat(lower) / 1000;
-  }
-  if (lower.endsWith('s')) {
-    return parseFloat(lower);
-  }
-  return NaN;
-}
-
 /** Matches a bare time token: the duration inside a shorthand. */
 const TIME_TOKEN = /^[\d.]+m?s$/i;
 
@@ -43,7 +25,7 @@ function extractDurationFromShorthand(value) {
   const parts = value.split(/\s+/);
   for (const part of parts) {
     if (TIME_TOKEN.test(part)) {
-      return parseDurationToSeconds(part);
+      return toSeconds(part);
     }
   }
   return NaN;
@@ -75,7 +57,7 @@ function clampSegment(segment, isShorthand, maxSeconds) {
 
     done = true;
 
-    return parseDurationToSeconds(token) > maxSeconds ? durationLike(maxSeconds, token) : token;
+    return toSeconds(token) > maxSeconds ? durationLike(maxSeconds, token) : token;
   });
 }
 
@@ -90,7 +72,7 @@ export default function (actual, options) {
         possible: {
           // Positive, not merely parseable: a negative threshold makes every
           // duration exceed it and reports every animated rule.
-          maxDuration: [(v) => typeof v === 'string' && parseDurationToSeconds(v) > 0],
+          maxDuration: [(v) => typeof v === 'string' && toSeconds(v) > 0],
         },
         optional: true,
       }
@@ -101,7 +83,7 @@ export default function (actual, options) {
     }
 
     const maxDurationS = options?.maxDuration
-      ? parseDurationToSeconds(options.maxDuration)
+      ? toSeconds(options.maxDuration)
       : DEFAULT_MAX_DURATION_S;
 
     root.walkRules((rule) => {
@@ -140,12 +122,12 @@ export default function (actual, options) {
           const readDuration =
             prop === 'animation' || prop === 'transition'
               ? extractDurationFromShorthand
-              : parseDurationToSeconds;
+              : toSeconds;
 
           // A comma-separated list declares one duration per animation; any one
-          // of them over the threshold is a violation.
-          return value
-            .split(',')
+          // of them over the threshold is a violation. Commas inside an easing
+          // function such as cubic-bezier() do not separate animations.
+          return splitTopLevelCommas(value)
             .map((segment) => readDuration(segment.trim()))
             .some((duration) => !isNaN(duration) && duration > maxDurationS);
         });
@@ -163,8 +145,7 @@ export default function (actual, options) {
               const prop = unprefixed(decl.prop.toLowerCase());
               const isShorthand = prop === 'animation' || prop === 'transition';
 
-              decl.value = decl.value
-                .split(',')
+              decl.value = splitTopLevelCommas(decl.value)
                 .map((segment) => clampSegment(segment, isShorthand, maxDurationS))
                 .join(',');
             }

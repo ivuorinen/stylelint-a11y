@@ -1,5 +1,7 @@
 # line-height-is-vertical-rhythmed
 
+**Best practice.** Not a WCAG 2.2 requirement, so this rule is not part of the `wcag-aa` or `wcag-aaa` configs: it enforces a 24px vertical grid, which has no WCAG basis.
+
 Disallow not vertical rhythmed line-height.
 
 **Sources:**
@@ -97,9 +99,12 @@ Unitless, percentage and `em` values are raised to `minUnitless` in their own
 notation (`1.1em` becomes `1.5em`, `110%` becomes `150%`). A collapsed
 `line-height: 0px` becomes one grid step.
 
-## WCAG Reference
+## Related WCAG criteria
 
-[1.4.8 Visual Presentation (Level AAA)](https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html)
+[1.4.8 Visual Presentation (Level AAA)](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation) asks for
+a line height of at least 1.5 within paragraphs. No rule checks that part of
+1.4.8 on its own yet. This rule's `minUnitless` default of `1.5` matches it,
+but the rule also enforces the 24px grid.
 
 ---
 

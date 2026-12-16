@@ -1,5 +1,7 @@
 # no-obsolete-element
 
+**Best practice.** Not a WCAG 2.2 requirement, so this rule is not part of the `wcag-aa` or `wcag-aaa` configs: obsolete HTML is a matter of HTML conformance, not WCAG (4.1.1 Parsing is removed in WCAG 2.2).
+
 Disallow obsolete selectors using.
 
 **Sources:**
@@ -66,10 +68,6 @@ Replacing an obsolete element means changing the markup, not the stylesheet.
 The rule can see that a selector targets `font` or `marquee`, but it cannot
 know which element the author should have used instead, and rewriting the
 selector alone would leave it matching nothing.
-
-## WCAG Reference
-
-Best practice: avoid obsolete HTML elements in selectors.
 
 ---
 

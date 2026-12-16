@@ -60,7 +60,7 @@ const VIOLATIONS = {
     '.a:focus { outline-style: none; }',
     '.a:focus { outline-width: 0; }',
     '.a:focus { outline: 2px solid; outline-color: transparent; }',
-    '.a:focus { color: red; @media screen { outline: none; } }',
+    '.a:focus { cursor: pointer; @media screen { outline: none; } }',
   ],
   'a11y/no-spread-text': [
     '.a { color: red; max-width: 20ch; }',

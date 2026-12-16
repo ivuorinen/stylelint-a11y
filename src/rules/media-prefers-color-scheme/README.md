@@ -1,5 +1,7 @@
 # media-prefers-color-scheme
 
+**Best practice.** Not a WCAG 2.2 requirement, so this rule is not part of the `wcag-aa` or `wcag-aaa` configs: WCAG does not require a `prefers-color-scheme` block.
+
 Require implementation of certain styles for selectors with colors.
 
 **Sources:**
@@ -142,10 +144,6 @@ restyle the page, so choosing the colour stays a design decision.
 
 Contrast this with `media-prefers-reduced-motion`, which _is_ fixable: the
 value an override needs there is always `none`.
-
-## WCAG Reference
-
-Best practice: respects user preference for light/dark color scheme.
 
 ---
 

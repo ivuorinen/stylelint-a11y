@@ -1,5 +1,7 @@
 # no-important-on-focus
 
+**Best practice.** Not a WCAG 2.2 requirement, so this rule is not part of the `wcag-aa` or `wcag-aaa` configs: `!important` on focus styles is not a WCAG failure condition.
+
 Disallow `!important` on focus indicator properties
 in `:focus` or `:focus-visible` rules.
 
@@ -46,9 +48,10 @@ The `--fix` option removes the `!important` flag. The declaration itself stays
 exactly as written — only its ability to out-rank a user stylesheet is
 dropped. `!important` on any other property in the same rule is left alone.
 
-## WCAG Reference
+## Related WCAG criteria
 
-[2.4.7 Focus Visible (Level AA)](https://www.w3.org/WAI/WCAG21/Understanding/focus-visible.html)
+[2.4.7 Focus Visible (Level AA)](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible) requires a visible focus
+indicator. Declaring that indicator with `!important` does not fail it.
 
 ---
 

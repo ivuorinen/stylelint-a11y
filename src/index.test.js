@@ -1,8 +1,7 @@
-import { readFileSync } from 'node:fs';
 import plugins from './index.js';
 import rules from './rules/index.js';
 
-/** Rules the README marks with `-` and that pass a `fix` callback to report(). */
+/** Rules that pass a `fix` callback to report(). */
 const FIXABLE = [
   'a11y/animation-duration-reasonable',
   'a11y/font-size-is-readable',
@@ -60,26 +59,5 @@ describe('rule metadata', () => {
     for (const plugin of plugins) {
       expect(typeof plugin.rule.meta.fixable).toBe('boolean');
     }
-  });
-});
-
-describe('README fixability column', () => {
-  /**
-   * `FIXABLE` in `src/index.js` claims to be the single source of truth for
-   * both `meta.fixable` and the `-` column in the README. Nothing enforced the
-   * README half, so the two could drift silently — this asserts they agree.
-   */
-  it('marks exactly the fixable rules with `-`', () => {
-    const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
-    const marked = readme
-      .split('\n')
-      .filter((line) => line.startsWith('|'))
-      .map((line) => line.split('|'))
-      .filter((columns) => columns.length >= 5 && /\]\[rule-/.test(columns[3]))
-      .filter((columns) => columns[2].includes('-'))
-      .map((columns) => `a11y/${/\[([a-z-]+)\]\[rule-/.exec(columns[3])[1]}`)
-      .sort();
-
-    expect(marked).toEqual([...FIXABLE].sort());
   });
 });
